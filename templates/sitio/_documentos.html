@@ -1,5 +1,5 @@
 <h2>Genera tus textos</h2>
-<p>{% if pagos_activos %}Incluidos en el <a href="/precios">pase de ${{ precio }} MXN</a>. {% endif %}Los escribe Google Gemini con el texto de tu {{ "perfil" if documentos[0][0] == "titular" else "CV" }}, sin tu correo ni teléfono. Revísalos antes de usarlos.</p>
+<p>{% if pagos_activos %}Incluidos en el <a href="/precios">pase de ${{ precio }} MXN</a>. {% endif %}Los escribe Google Gemini con el texto de tu {{ "perfil" if documentos[0][0] == "titular" else "CV" }}, sin tu correo, teléfono ni enlaces. Revísalos antes de usarlos.</p>
 <label id="para-vacante" hidden>Para la vacante<select id="vacante-doc"></select></label>
 <div class="botones">{% for tipo, nombre in documentos %}<button type="button" class="boton" data-doc="{{ tipo }}">{{ nombre }}</button>{% endfor %}</div>
 <p class="aviso" id="aviso-doc" role="status"></p>

@@ -14,7 +14,7 @@ PREGUNTAS = [
     ("¿Qué archivos acepta?",
      "PDF y DOCX de hasta 4 MB. Si tu CV es una foto o un escaneo, expórtalo primero desde Word o Google Docs."),
     ("¿Guardan mi CV?",
-     "No. El archivo se lee en memoria y se descarta. Si usas la IA, el texto se envía a Google Gemini sin tu correo ni tu teléfono. El borrador de «Crear CV» se guarda solo en tu navegador."),
+     "No. El archivo se lee en memoria y se descarta. Si usas la IA, el texto se envía a Google Gemini sin tu correo, teléfono ni enlaces, y sin tu nombre si lo detectamos en el encabezado. El borrador de «Crear CV» se guarda solo en tu navegador."),
     ("¿La IA inventa experiencia?",
      "Le pedimos que use solo lo que dice tu CV y que marque los datos que faltan. Aun así puede equivocarse, así que revisa cada documento antes de enviarlo."),
 ]

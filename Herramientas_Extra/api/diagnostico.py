@@ -41,6 +41,18 @@ CORREO = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,5
 TELEFONO = re.compile(
     r"(?<![\w/])(?!(?:19|20)\d\d ?[-/ ] ?(?:19|20)\d\d)\+?\(?\d(?:[ ().-]{0,2}\d){9,13}(?!\w)"
 )
+ENLACE = re.compile(
+    r"(?<![\w@.])(?:https?://|www\.|(?:[a-z]{2,3}\.)?(?:linkedin\.com|github\.com|gitlab\.com|behance\.net|instagram\.com"
+    r"|facebook\.com)/|[\w-]{1,60}\.(?:github\.io|vercel\.app|netlify\.app))[^\s|,;<>\"'\\\[\]]{0,300}", re.I
+)
+# Palabras que indican que la línea es un título o un puesto, no el nombre de la persona
+NO_ES_NOMBRE = re.compile(
+    r"\b(curriculum|vitae|cv|datos|personales|contact\w*|top|perfil|resumen|experiencia|educacion|formacion|habilidades|skills"
+    r"|ingenier\w*|tecnic\w*|licenciad\w*|desarrollador\w*|developer|engineer|manager|gerente|auxiliar|asistente|analista|analyst"
+    r"|disenador\w*|designer|administra\w*|contador\w*|vendedor\w*|ventas|coordinador\w*|supervisor\w*|jefe|jefa|enfermer\w*"
+    r"|medic\w*|docente|profesor\w*|maestr\w*|estudiante|practicante|operador\w*|chofer|cajer\w*|abogad\w*|arquitect\w*"
+    r"|soporte|software|data|web|marketing|recursos|humanos|universidad|instituto|mexico|veracruz)\b"
+)
 
 
 def normalizar(texto):
@@ -146,7 +158,7 @@ def diagnosticar(texto, coberturas=()):
 
 
 def ocultar_contacto(texto):
-    """Cambia correos y teléfonos por etiquetas antes de mandar el texto a la IA."""
+    """Cambia correos, enlaces, teléfonos y el nombre del encabezado por etiquetas antes de mandar el texto a la IA."""
     datos = {}
 
     def etiqueta(tipo):
@@ -157,7 +169,28 @@ def ocultar_contacto(texto):
         return cambiar
 
     texto = CORREO.sub(etiqueta("CORREO"), texto)
-    return TELEFONO.sub(etiqueta("TELEFONO"), texto), datos
+    texto = ENLACE.sub(etiqueta("ENLACE"), texto)
+    texto = TELEFONO.sub(etiqueta("TELEFONO"), texto)
+    nombre = buscar_nombre(texto)
+    if nombre:
+        patron = r"(?<!\w)" + r"\s+".join(map(re.escape, nombre.split())) + r"(?!\w)"
+        texto = re.sub(patron, etiqueta("NOMBRE"), texto, flags=re.I)
+    return texto, datos
+
+
+def buscar_nombre(texto):
+    """El nombre suele ir en las primeras líneas, junto a los datos de contacto. Si hay duda, no devuelve nada."""
+    lineas = [linea.strip() for linea in texto[:1500].splitlines() if linea.strip()]
+    if not re.search(r"\[(?:CORREO|ENLACE|TELEFONO)\d+\]", "\n".join(lineas[:12])):
+        return ""
+    for linea in lineas[:4]:
+        candidato = re.sub(r"^nombre(?: completo)?\s*:\s*", "", re.split(r"[|•·,\[]| [-–—] ", linea)[0], flags=re.I).strip()
+        palabras = candidato.split()
+        mayusculas = [p for p in palabras if p.lower() not in ("de", "del", "la", "las", "los", "y")]
+        if (len(mayusculas) >= 2 and len(palabras) <= 7 and not NO_ES_NOMBRE.search(normalizar(candidato))
+                and all(p[0].isupper() and re.sub(r"[.'’-]", "", p).isalpha() for p in mayusculas)):
+            return candidato
+    return ""
 
 
 def restaurar_contacto(texto, datos):

@@ -17,7 +17,7 @@
     <button type="button" class="texto" id="otra">Agregar otra vacante</button>
   </details>
   {% endif %}
-  <label class="casilla"><input type="checkbox" name="ia" value="si"><span>{% if apto %}Comparar con IA. Entiende mejor los requisitos, pero envía{% else %}Agregar consejos con IA. Envía{% endif %} el texto de tu CV a Google Gemini, sin tu correo ni teléfono.</span></label>
+  <label class="casilla"><input type="checkbox" name="ia" value="si"><span>{% if apto %}Comparar con IA. Entiende mejor los requisitos, pero envía{% else %}Agregar consejos con IA. Envía{% endif %} el texto de tu CV a Google Gemini, sin tu correo, teléfono ni enlaces.</span></label>
   <label class="casilla"><input type="checkbox" required><span>Tengo 18 años o más y acepto los <a href="/terminos">términos</a> y el <a href="/privacidad">aviso de privacidad</a>.</span></label>
   <button class="boton lleno" id="revisar">{{ "Ver si soy apto" if apto else "Revisar mi CV" }}</button>
   <p class="aviso" id="aviso" role="status"></p>
