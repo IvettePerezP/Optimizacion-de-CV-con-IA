@@ -8,7 +8,7 @@
     {"@type": "Organization", "@id": sitio ~ "/#organizacion", "name": "MimaTuCV", "url": sitio, "logo": sitio ~ "/static/og.png",
      "description": "Herramienta en español para revisar, mejorar y crear currículums."},
     {"@type": "WebSite", "name": "MimaTuCV", "url": sitio, "inLanguage": "es-MX", "publisher": {"@id": sitio ~ "/#organizacion"}},
-    {"@type": "WebApplication", "name": "MimaTuCV", "url": sitio, "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "es-MX",
+    {"@type": "WebApplication", "name": "MimaTuCV", "url": sitio, "applicationCategory": "BusinessApplication", "operatingSystem": "Web, Android, iOS", "inLanguage": "es-MX",
      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "MXN"}, "publisher": {"@id": sitio ~ "/#organizacion"}}
   ]} | tojson }}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for p, r in preguntas %}{{ {"@type": "Question", "name": p, "acceptedAnswer": {"@type": "Answer", "text": r}} | tojson }}{{ "," if not loop.last }}{% endfor %}]}</script>
@@ -18,6 +18,7 @@
   <div>
     <h1>Tu CV también necesita cariño</h1>
     <p class="entrada">MimaTuCV revisa tu currículum, le da un puntaje de 0 a 100 y te dice qué arreglar. También te ayuda a saber si eres apto para una vacante.</p>
+    <p class="solo-movil"><a href="/app">Instala la app gratis en tu iPhone o Android</a></p>
   </div>
   {% include "_forma.html" %}
 </section>
@@ -27,7 +28,7 @@
 <section class="bloque">
   <h2>Qué puedes hacer aquí</h2>
   <div class="tabla"><table>
-    <tr><th scope="row"><a href="/crear-cv">Crear tu CV</a></th><td>Tres plantillas de una columna, ayuda con IA para redactar y descarga en PDF o Word.</td></tr>
+    <tr><th scope="row"><a href="/crear-cv">Crear tu CV</a></th><td>Plantillas de una columna, ayuda con IA para redactar y descarga en PDF o Word.</td></tr>
     <tr><th scope="row"><a href="#forma">Revisar tu CV</a></th><td>Puntaje en cinco áreas y los cambios que más lo suben.</td></tr>
     <tr><th scope="row"><a href="/soy-apto">Saber si eres apto</a></th><td>Agrega la vacante con su enlace o con título y descripción. Ves qué cumples tú, qué demuestra tu CV y qué te falta.</td></tr>
     <tr><th scope="row"><a href="/linkedin">Revisar tu LinkedIn</a></th><td>Puntaje de tu titular, «Acerca de», experiencia y aptitudes.</td></tr>

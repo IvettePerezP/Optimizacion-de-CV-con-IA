@@ -2,7 +2,7 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% block titulo %}{% endblock %}</title>
 <meta name="description" content="{% block descripcion %}{% endblock %}">
 <link rel="canonical" href="{{ sitio }}{{ request.path }}">
@@ -14,7 +14,10 @@
 <meta property="og:url" content="{{ sitio }}{{ request.path }}">
 <meta property="og:image" content="{{ sitio }}/static/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#14342b">
+<meta name="theme-color" content="#eef5ef">
+<meta name="apple-mobile-web-app-title" content="MimaTuCV">
+<link rel="manifest" href="/static/app.webmanifest">
+<link rel="apple-touch-icon" href="/static/icono-apple.png">
 {% if google_verificacion %}<meta name="google-site-verification" content="{{ google_verificacion }}">{% endif %}
 <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/static/bricolage.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,17 +32,24 @@
     ("Herramientas", [("/crear-cv", "Crear CV", "Plantillas en PDF y Word"), ("/", "Revisar CV", "Puntaje y qué arreglar"), ("/soy-apto", "¿Soy apto?", "Tú y tu CV frente a una vacante"), ("/linkedin", "Revisar LinkedIn", "Titular, «Acerca de» y aptitudes")]),
     ("Plantillas", [("/crear-cv", "Plantillas de CV", "Clásica, moderna, compacta y Harvard"), ("/habilidades", "Habilidades y perfiles", "Por oficio, para copiar")] + documentos_menu + [("/documentos", "Todos los documentos", "Permiso, vacaciones, constancia")]),
     ("Guías", guias_menu + [("/guias", "Todas las guías", "Encuentra por dónde empezar")]),
-    ("Más", [("/blog", "Blog", "Artículos para buscar trabajo")] + ([("/estadisticas", "Estadísticas", "Uso del sitio en vivo"), ("/quejas", "Quejas y reclamaciones", "Con folio para dar seguimiento")] if con_datos else []) + [("/escuelas-y-empresas", "Escuelas y empresas", "Úsalo con tu grupo o en tus vacantes"), ("/conectar", "Conectar con tu IA", "Claude, ChatGPT y otros"), ("/#preguntas", "Preguntas frecuentes", "Precio, privacidad y puntaje"), ("/precios", "Precios", "Qué es gratis")]),
+    ("Más", [("/blog", "Blog", "Artículos para buscar trabajo")] + ([("/estadisticas", "Estadísticas", "Uso del sitio en vivo"), ("/quejas", "Quejas y reclamaciones", "Con folio para dar seguimiento")] if con_datos else []) + [("/escuelas-y-empresas", "Escuelas y empresas", "Úsalo con tu grupo o en tus vacantes"), ("/app", "App para celular", "iPhone y Android"), ("/conectar", "Conectar con tu IA", "Claude, ChatGPT y otros"), ("/#preguntas", "Preguntas frecuentes", "Precio, privacidad y puntaje"), ("/precios", "Precios", "Qué es gratis")]),
   ] %}<details class="menu" name="menu"><summary>{{ nombre }}</summary><ul>{% for ruta, titulo, detalle in enlaces %}<li><a href="{{ ruta }}"><b>{{ titulo }}</b><span>{{ detalle }}</span></a></li>{% endfor %}</ul></details>{% endfor %}</nav>
+  <nav class="pestanas" aria-label="App">
+    <a href="/crear-cv"{% if request.path == "/crear-cv" %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>Crear CV</a>
+    <a href="/"{% if request.path == "/" %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13zM15.5 15.5L21 21M8 10.5l2 2 3-4"/></svg>Revisar CV</a>
+    <a href="/soy-apto"{% if request.path == "/soy-apto" %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M4 12h6M4 18h6M13 16l3 3 5-7"/></svg>¿Soy apto?</a>
+    <a href="/linkedin"{% if request.path == "/linkedin" %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.500-6.500 8-6.500s8 2.500 8 6.500"/></svg>LinkedIn</a>
+  </nav>
 </header>
 <main id="contenido">{% block contenido %}{% endblock %}</main>
 <footer class="pie">
-  <div><b>Herramientas</b><a href="/crear-cv">Crear CV</a><a href="/">Revisar CV</a><a href="/soy-apto">¿Soy apto para la vacante?</a><a href="/linkedin">Revisar LinkedIn</a><a href="/precios">Precios</a></div>
+  <div><b>Herramientas</b><a href="/crear-cv">Crear CV</a><a href="/">Revisar CV</a><a href="/soy-apto">¿Soy apto para la vacante?</a><a href="/linkedin">Revisar LinkedIn</a><a class="solo-web" href="/app">App para iPhone y Android</a><a href="/precios">Precios</a></div>
   <div><b>Recursos</b><a href="/guias">Guías</a><a href="/blog">Blog</a><a href="/habilidades">Habilidades por oficio</a><a href="/documentos">Documentos laborales</a></div>
   <div><b>MimaTuCV</b>{% if con_datos %}<a href="/quejas">Quejas y reclamaciones</a><a href="/estadisticas">Estadísticas</a>{% endif %}<a href="/escuelas-y-empresas">Escuelas y empresas</a><a href="/conectar">Conectar con tu IA</a><a href="/privacidad">Aviso de privacidad</a><a href="/terminos">Términos de uso</a></div>
   <p>© {{ anio }} MimaTuCV.</p>
 </footer>
 <script src="/static/menu.js?v={{ version }}" defer></script>
+<script src="/static/app.js?v={{ version }}" defer></script>
 {% block guiones %}{% endblock %}
 </body>
 </html>

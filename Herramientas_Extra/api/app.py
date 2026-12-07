@@ -128,7 +128,7 @@ def cabeceras_seguras(respuesta):
     respuesta.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     if request.method == "POST":
         respuesta.headers["Cache-Control"] = "no-store"  # traen el texto del CV
-    elif respuesta.status_code == 200 and request.endpoint != "estadisticas_datos":
+    elif respuesta.status_code == 200 and request.endpoint not in ("estadisticas_datos", "service_worker"):
         # La red de Vercel guarda las páginas y las reparte sin despertar al servidor. Se renuevan en cada publicación.
         navegador = 86400 if request.endpoint == "static" else 0
         respuesta.headers["Cache-Control"] = f"public, max-age={navegador}, s-maxage=86400, stale-while-revalidate=604800"
@@ -530,6 +530,21 @@ def terminos():
     return render_template("terminos.html")
 
 
+@app.get("/app")
+def app_movil():
+    return render_template("app.html")
+
+
+@app.get("/sin-conexion")
+def sin_conexion():
+    return render_template("sin-conexion.html")
+
+
+@app.get("/sw.js")
+def service_worker():
+    return Response(render_template("sw.js"), mimetype="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/robots.txt")
 def robots():
     return Response(f"User-agent: *\nAllow: /\n\nSitemap: {SITIO}/sitemap.xml\n", mimetype="text/plain")
@@ -538,7 +553,7 @@ def robots():
 @app.get("/sitemap.xml")
 def sitemap():
     rutas = [
-        "/", "/soy-apto", "/linkedin", "/crear-cv", "/habilidades", "/documentos",
+        "/", "/soy-apto", "/linkedin", "/crear-cv", "/app", "/habilidades", "/documentos",
         *(f"/documentos/{s}" for s in DOCUMENTOS_LABORALES), "/guias", *(f"/guias/{s}" for s in GUIAS),
         "/blog", *(f"/blog/{s}" for s in ARTICULOS), "/escuelas-y-empresas", "/conectar", "/precios",
         *(("/estadisticas", "/quejas") if almacen.activo() else ()), "/privacidad", "/terminos",
@@ -561,10 +576,11 @@ def llms():
         f"- [Revisar CV]({SITIO}/): puntaje en ATS, claridad, impacto, enfoque y legibilidad, con acciones concretas",
         f"- [¿Soy apto?]({SITIO}/soy-apto): compara a la persona y su CV con una vacante, requisito por requisito",
         f"- [Revisar LinkedIn]({SITIO}/linkedin): puntaje del perfil con el PDF de LinkedIn o texto pegado",
-        f"- [Crear CV]({SITIO}/crear-cv): tres plantillas de una columna que se guardan como PDF o Word",
+        f"- [Crear CV]({SITIO}/crear-cv): cuatro plantillas de una columna que se guardan como PDF o Word",
         f"- [Habilidades y perfiles por oficio]({SITIO}/habilidades): {len(OFICIOS)} oficios con ejemplos para copiar",
         f"- [Documentos laborales]({SITIO}/documentos): renuncia, recomendación, permiso, vacaciones y más, en Word",
         f"- [Conectar con asistentes de IA]({SITIO}/conectar): servidor MCP público en {SITIO}/mcp",
+        f"- [App]({SITIO}/app): cómo instalar MimaTuCV en iPhone y Android",
         f"- [Precios]({SITIO}/precios): qué es gratis y qué incluye el pase", "",
         "## Guías", "",
         *(f"- [{g['titulo']}]({SITIO}/guias/{s}): {g['descripcion']}" for s, g in GUIAS.items()), "",
@@ -714,6 +730,20 @@ def word():
     contar("word")
     return send_file(salida, as_attachment=True, download_name="documento.docx",
                      mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+
+
+@app.post("/pdf")
+def pdf():
+    """Convierte una lista de [estilo, texto] en un PDF de una columna con texto seleccionable."""
+    from archivo_pdf import crear_pdf
+    data = cuerpo_json()
+    lineas = data.get("lineas")
+    if not isinstance(lineas, list) or not lineas:
+        return jsonify({"error": "No hay texto para guardar."}), 400
+    if len(str(lineas)) > 60_000:
+        return jsonify({"error": "El CV es demasiado largo para el PDF. Recórtalo un poco."}), 400
+    return send_file(crear_pdf(lineas[:400], data.get("plantilla")), as_attachment=True,
+                     download_name="documento.pdf", mimetype="application/pdf")
 
 
 @app.post("/generar_documento")

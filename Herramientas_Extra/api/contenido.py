@@ -16,6 +16,8 @@ PREGUNTAS = [
      "PDF y DOCX de hasta 4 MB. Si tu CV es una foto o un escaneo, expórtalo primero desde Word o Google Docs."),
     ("¿Guardan mi CV?",
      "No. El archivo se lee en memoria y se descarta. Si usas la IA, el texto se envía a Google Gemini sin tu correo, teléfono ni enlaces, y sin tu nombre si lo detectamos en el encabezado. El borrador de «Crear CV» se guarda solo en tu navegador."),
+    ("¿Hay app para iPhone y Android?",
+     "Sí. Se instala gratis desde mimatucv.vercel.app/app, sin pasar por una tienda. Puedes escribir tu CV sin internet; para revisarlo o usar la IA necesitas conexión."),
     ("¿La IA inventa experiencia?",
      "Le pedimos que use solo lo que dice tu CV y que marque los datos que faltan. Aun así puede equivocarse, así que revisa cada documento antes de enviarlo."),
 ]
