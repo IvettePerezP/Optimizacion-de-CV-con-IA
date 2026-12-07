@@ -23,7 +23,7 @@ VERBOS = re.compile(
     r"|increased|managed|developed|designed|improved)\w*"
 )
 LOGROS = re.compile(
-    r"\d+(?:[.,]\d+)?\s*(?:%|por ciento)|[$€]\s*\d|\b\d{1,3}(?:[.,]\d{3})*\s+(?:personas|clientes|usuarios"
+    r"(?<!\d)\d{1,9}(?:[.,]\d{1,4})?\s{0,3}(?:%|por ciento)|[$€]\s*\d|\b\d{1,3}(?:[.,]\d{3}){0,4}\s{1,3}(?:personas|clientes|usuarios"
     r"|equipos|proyectos|horas|dias|semanas|alumnos|ventas|pedidos|sucursales|maquinas|reportes|people"
     r"|customers|users|projects|hours)\b"
 )
@@ -35,7 +35,7 @@ SECCIONES = {
     "habilidades": r"habilidades|competencias|aptitudes|conocimientos|skills",
     "perfil": r"perfil|resumen|sobre mi|acerca de mi|objetivo|extracto|summary|profile",
 }
-CORREO = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+CORREO = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,5}")
 TELEFONO = re.compile(
     r"(?<![\w/])(?!(?:19|20)\d\d ?[-/ ] ?(?:19|20)\d\d)\+?\(?\d(?:[ ().-]{0,2}\d){9,13}(?!\w)"
 )
@@ -78,7 +78,7 @@ def diagnosticar(texto, coberturas=()):
     lineas = [linea.strip() for linea in texto.splitlines() if linea.strip()]
     palabras = len(plano.split())
     hay = {
-        nombre: bool(re.search(rf"(?m)^\W*(?:[\w ]{{0,25}} )?(?:{patron})\b.{{0,40}}$", plano))
+        nombre: bool(re.search(rf"(?m)^[^\w\n]{{0,10}}(?:[\w ]{{0,25}} )?(?:{patron})\b.{{0,40}}$", plano))
         for nombre, patron in SECCIONES.items()
     }
     areas, acciones = {}, []
