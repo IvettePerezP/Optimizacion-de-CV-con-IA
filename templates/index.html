@@ -76,7 +76,7 @@
             <div class="upload-box" onclick="document.getElementById('cv-upload').click()">
                 <span style="font-size: 30px;">PDF</span><br>
                 <span id="filename">Haz clic para seleccionar tu archivo PDF</span>
-                <input type="file" id="cv-upload" accept=".pdf" style="display: none;" onchange="document.getElementById('filename').innerText = this.files[0].name">
+                <input type="file" id="cv-upload" accept=".pdf" style="display: none;" onchange="document.getElementById('filename').innerText = this.files[0] ? this.files[0].name : 'Haz clic para seleccionar tu archivo PDF'">
             </div>
         </section>
 
@@ -127,6 +127,11 @@
                 <div id="audit-container" class="audit-grid"></div>
             </section>
 
+            <section>
+                <h2>Puestos sugeridos para tu perfil (IA)</h2>
+                <p id="sugerencia-ia" style="white-space: pre-wrap; line-height: 1.6; margin: 0;"></p>
+            </section>
+
             <section id="seccion-consejos">
                 <h2>💡 Consejos de Redacción para Experiencia (IA)</h2>
                 <p style="font-size: 14px; color: #555; margin-bottom: 12px; margin-top: 5px;">
@@ -161,6 +166,9 @@
         let contadorVacantes = 1;
         let ultimoResultadoAnalisis = null;
 
+        // El texto viene del CV, de la vacante o de la IA: se escapa antes de insertarlo como HTML
+        const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+
         async function autoLlenarVacante(numero) {
             const urlInput = document.getElementById(`vacante_url_${numero}`);
             const tituloInput = document.getElementById(`vacante_titulo_${numero}`);
@@ -179,6 +187,12 @@
                     });
 
                     const data = await response.json();
+                    if (!response.ok) {
+                        tituloInput.value = "";
+                        descInput.value = "";
+                        alert("No se pudo leer esa URL. Pega la descripción de la vacante manualmente.");
+                        return;
+                    }
                     let info = data;
                     if (typeof data === "string") {
                         const limpia = data.replace(/```json|```/g, "").trim();
@@ -188,11 +202,12 @@
                     const titulo = info.titulo || "Puesto detectado";
                     const empresa = info.empresa && info.empresa !== "Empresa No Especificada" ? ` - ${info.empresa}` : "";
                     tituloInput.value = `${titulo}${empresa}`;
-                    descInput.value = info.descripcion || "No se pudo extraer una descripción clara.";
+                    descInput.value = info.descripcion || "";
                 } catch (error) {
                     console.error("Error:", error);
                     tituloInput.value = "";
-                    descInput.value = "Error al conectar con el servidor de IA.";
+                    descInput.value = "";
+                    alert("Error de conexión al leer la vacante. Pega la descripción manualmente.");
                 }
             }
         }
@@ -276,13 +291,15 @@
             if (data.auditoria.errores && data.auditoria.errores.length > 0) {
                 data.auditoria.errores.forEach(err => {
                     if (!err.includes("ALERTA") && !err.includes("Contacto")) {
-                        auditHTML += `<div class="audit-item fail">${err}</div>`;
+                        auditHTML += `<div class="audit-item fail">${esc(err)}</div>`;
                     }
                 });
             } else {
                 auditHTML += `<div class="audit-item pass">Estructura limpia y estándar detectada.</div>`;
             }
             auditDiv.innerHTML = auditHTML;
+
+            document.getElementById("sugerencia-ia").textContent = data.sugerencia_ia || "";
 
             const consejosDiv = document.getElementById("consejos-container");
             if (consejosDiv) {
@@ -292,7 +309,7 @@
                     listaConsejos.forEach((c, idx) => {
                         const div = document.createElement("div");
                         div.className = "consejo-card";
-                        div.innerHTML = `<strong>Consejo #${idx + 1}:</strong> ${c}`;
+                        div.innerHTML = `<strong>Consejo #${idx + 1}:</strong> ${esc(c)}`;
                         consejosDiv.appendChild(div);
                     });
                 } else {
@@ -313,7 +330,7 @@
                 if (item.calificacion_10 >= 8) colorClass = "alta";
                 else if (item.calificacion_10 >= 5) colorClass = "media";
 
-                let tagsHTML = item.faltantes.map(t => `<span class="tag">Falta: ${t}</span>`).join("");
+                let tagsHTML = item.faltantes.map(t => `<span class="tag">Falta: ${esc(t)}</span>`).join("");
                 if (!tagsHTML) tagsHTML = "<span style='color:green; font-weight:bold;'>Felicidades, tienes todas las palabras clave principales.</span>";
 
                 vsDiv.innerHTML += `
@@ -323,8 +340,8 @@
                             <div class="scale-label">Escala 1-10</div>
                         </div>
                         <div class="info-section">
-                            <h3 style="margin:0;">${item.titulo}</h3>
-                            <div style="font-size: 14px; color: #666; margin-bottom: 5px;">${item.veredicto}</div>
+                            <h3 style="margin:0;">${esc(item.titulo)}</h3>
+                            <div style="font-size: 14px; color: #666; margin-bottom: 5px;">${esc(item.veredicto)}</div>
 
                             <div class="progress-container">
                                 <div class="progress-bar" style="width: ${item.compatibilidad}%"></div>

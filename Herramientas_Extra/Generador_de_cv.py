@@ -15,8 +15,8 @@ unis = [
     'Instituto Tecnológico Superior de Coatzacoalcos (ITESCO)',
     'Universidad Veracruzana (Campus Coatzacoalcos)',
     'Universidad del Valle de México (Villahermosa)',
-    'Instituto Politécnico Nacional (Egresado Foráneo)'
-    'Universidad Autónoma de México (Egresado Foráneo)'
+    'Instituto Politécnico Nacional (Egresado Foráneo)',
+    'Universidad Nacional Autónoma de México (Egresado Foráneo)'
 ]
 
 # Títulos afines a la vacante
@@ -99,7 +99,7 @@ def generar_cv(id_candidato):
         experiencia_texto += f"   2019 - 2021: Ayudante General en {random.choice(empresas)}\n"
     elif calidad == 'Excelente':
         # Mucha experiencia docente y técnica
-        experiencia_texto += f"   2020 - Presente: Docente de Ingeniería en ITESCO (Maronitas y Mecatrónica)\n"
+        experiencia_texto += f"   2020 - Presente: Docente de Ingeniería en ITESCO (Mecatrónica)\n"
         experiencia_texto += f"      * Desarrollo de planeaciones didácticas y prácticas de laboratorio.\n"
         experiencia_texto += f"   2018 - 2020: Ingeniero de Automatización en Braskem Idesa\n"
     else:
@@ -141,7 +141,7 @@ with open(archivo_salida, "w", encoding="utf-8") as f:
     f.write(f"Fecha de generación: {datetime.date.today()}\n")
     f.write("Nota: Los perfiles marcados como 'Huecos_Laborales' o 'Bajo' sirven para probar si los gerentes los descartan.\n\n")
     
-    for i in range(1, ):
+    for i in range(1, 26):
         cv = generar_cv(i)
         f.write(cv)
 
