@@ -116,15 +116,23 @@ function avisarError(aviso, e) {
 async function escribir(datos) {
   return (await pedir('/generar_documento', json({ ...datos, codigo: leerCodigo() }))).contenido;
 }
-async function bajarWord(lineas, nombre) {
-  const r = await fetch('/word', { method: 'POST', ...json({ lineas }) }).catch(() => null);
-  if (!r?.ok) throw new Error('No se pudo crear el archivo de Word. Intenta de nuevo.');
+// Pide el archivo al servidor y lo guarda. En la app del iPhone abre el menú de compartir, porque ahí no hay descargas.
+async function bajar(formato, datos, nombre) {
+  let r;
+  try { r = await fetch('/' + formato, { method: 'POST', ...json(datos) }); } catch { throw new Error('No hay conexión. Tu texto sigue aquí; descárgalo cuando vuelva el internet.'); }
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'No se pudo crear el archivo. Intenta de nuevo.');
+  const blob = await r.blob();
+  const archivo = new File([blob], `${nombre}.${formato === 'word' ? 'docx' : 'pdf'}`, { type: blob.type });
+  if (navigator.standalone && navigator.canShare?.({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
   const a = nodo('a');
-  a.href = URL.createObjectURL(await r.blob());
-  a.download = nombre + '.docx';
+  a.href = URL.createObjectURL(archivo);
+  a.download = archivo.name;
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
+const bajarWord = (lineas, nombre) => bajar('word', { lineas }, nombre);
 const SECCION = /^(perfil|resumen|experiencia|educaci[oó]n|formaci[oó]n|habilidades|idiomas|proyectos|cursos|certificaciones)\b.{0,30}$/i;
 const aLineas = (texto, tipo) => texto.split('\n').map((l) => l.trim()).filter(Boolean).map((l, i) => {
   if (/^[•*–-]\s*/.test(l)) return ['punto', l.replace(/^[•*–-]\s*/, '')];

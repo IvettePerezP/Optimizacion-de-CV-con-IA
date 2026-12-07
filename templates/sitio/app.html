@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}App de MimaTuCV para iPhone y Android, gratis{% endblock %}
+{% block descripcion %}Instala MimaTuCV en tu iPhone o Android sin pasar por una tienda. Crea tu CV desde el celular, aunque no tengas internet.{% endblock %}
+{% block contenido %}
+<article class="bloque angosto">
+  <h1>MimaTuCV en tu celular</h1>
+  <p class="entrada">Instálala en un minuto. Es gratis, casi no ocupa espacio y abre desde tu pantalla de inicio. Puedes escribir tu CV aunque no tengas internet; para revisarlo o usar la IA sí necesitas conexión.</p>
+  <button type="button" class="boton lleno" id="instalar" hidden>Instalar MimaTuCV</button>
+  <h2>En Android</h2>
+  <ol>
+    <li>Abre <b>mimatucv.vercel.app/app</b> en Chrome.</li>
+    <li>Toca <b>Instalar MimaTuCV</b>. Si no ves el botón, abre el menú ⋮ y elige <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>.</li>
+  </ol>
+  <p>Cuando veas una vacante en otra app, toca <b>Compartir</b> y elige MimaTuCV para saber si eres apto.</p>
+  <h2>En iPhone</h2>
+  <ol>
+    <li>Abre <b>mimatucv.vercel.app/app</b> en Safari.</li>
+    <li>Toca <b>Compartir</b> (el cuadro con una flecha hacia arriba). Si no lo ves, está en el botón •••.</li>
+    <li>Elige <b>Agregar a inicio</b> y confirma.</li>
+  </ol>
+  <p>Si ya empezaste tu CV en Safari, descárgalo antes: la app del iPhone guarda su propio borrador.</p>
+  <h2>¿No aparece la opción?</h2>
+  <p>Seguramente abriste el enlace dentro de WhatsApp, Instagram o Facebook. Cópialo y ábrelo en Safari o Chrome.</p>
+</article>
+{% endblock %}

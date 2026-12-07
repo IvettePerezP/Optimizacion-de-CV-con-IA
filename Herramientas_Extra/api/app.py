@@ -36,6 +36,7 @@ import linkedin  # noqa: E402
 import pagos  # noqa: E402
 from aptitud import MAX_REQUISITOS, revisar_requisitos, validar_requisitos_ia  # noqa: E402
 from contenido import GUIAS, PREGUNTAS  # noqa: E402
+from archivo_pdf import crear_pdf  # noqa: E402
 from diagnostico import comparar, diagnosticar, ocultar_contacto, restaurar_contacto  # noqa: E402
 
 SITIO = (os.getenv("SITIO_URL") or "https://mimatucv.vercel.app").rstrip("/")
@@ -435,6 +436,21 @@ def terminos():
     return render_template("terminos.html")
 
 
+@app.get("/app")
+def app_movil():
+    return render_template("app.html")
+
+
+@app.get("/sin-conexion")
+def sin_conexion():
+    return render_template("sin-conexion.html")
+
+
+@app.get("/sw.js")
+def service_worker():
+    return Response(render_template("sw.js"), mimetype="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/robots.txt")
 def robots():
     return Response(f"User-agent: *\nAllow: /\n\nSitemap: {SITIO}/sitemap.xml\n", mimetype="text/plain")
@@ -442,7 +458,7 @@ def robots():
 
 @app.get("/sitemap.xml")
 def sitemap():
-    rutas = ["/", "/soy-apto", "/linkedin", "/crear-cv", "/precios", *(f"/guias/{s}" for s in GUIAS), "/privacidad", "/terminos"]
+    rutas = ["/", "/soy-apto", "/linkedin", "/crear-cv", "/app", "/precios", *(f"/guias/{s}" for s in GUIAS), "/privacidad", "/terminos"]
     urls = "".join(f"<url><loc>{SITIO}{r}</loc><lastmod>{ACTUALIZADO}</lastmod></url>" for r in rutas)
     return Response(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
@@ -462,6 +478,7 @@ def llms():
         f"- [¿Soy apto?]({SITIO}/soy-apto): compara a la persona y su CV con una vacante, requisito por requisito",
         f"- [Revisar LinkedIn]({SITIO}/linkedin): puntaje del perfil con el PDF de LinkedIn o texto pegado",
         f"- [Crear CV]({SITIO}/crear-cv): tres plantillas de una columna que se guardan como PDF o Word",
+        f"- [App]({SITIO}/app): cómo instalar MimaTuCV en iPhone y Android",
         f"- [Precios]({SITIO}/precios): qué es gratis y qué incluye el pase", "",
         "## Guías", "",
         *(f"- [{g['titulo']}]({SITIO}/guias/{s}): {g['descripcion']}" for s, g in GUIAS.items()), "",
@@ -592,6 +609,19 @@ def word():
     salida.seek(0)
     return send_file(salida, as_attachment=True, download_name="documento.docx",
                      mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+
+
+@app.post("/pdf")
+def pdf():
+    """Convierte una lista de [estilo, texto] en un PDF de una columna con texto seleccionable."""
+    data = cuerpo_json()
+    lineas = data.get("lineas")
+    if not isinstance(lineas, list) or not lineas:
+        return jsonify({"error": "No hay texto para guardar."}), 400
+    if len(str(lineas)) > 60_000:
+        return jsonify({"error": "El CV es demasiado largo para el PDF. Recórtalo un poco."}), 400
+    return send_file(crear_pdf(lineas[:400], data.get("plantilla")), as_attachment=True,
+                     download_name="documento.pdf", mimetype="application/pdf")
 
 
 @app.post("/generar_documento")

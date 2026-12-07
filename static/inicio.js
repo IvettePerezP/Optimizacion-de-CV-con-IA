@@ -26,6 +26,22 @@ function agregarVacante() {
 $('#otra').addEventListener('click', agregarVacante);
 agregarVacante();
 
+// Vacante que llega desde «Compartir» en Android
+const compartido = new URLSearchParams(location.search);
+if (['enlace', 'texto', 'titulo'].some((c) => compartido.get(c))) {
+  const texto = compartido.get('texto') || '';
+  const enlace = `${compartido.get('enlace') || ''} ${texto}`.match(/https?:\/\/\S+/)?.[0];
+  const caja = $('#vacantes').firstElementChild;
+  if (enlace) {
+    caja.querySelector('[data-url]').value = enlace;
+    caja.querySelector('.aviso').textContent = 'Recibimos el enlace. Toca «Leer enlace».';
+  } else {
+    caja.querySelector('[name=vacante_titulo]').value = compartido.get('titulo') || '';
+    caja.querySelector('textarea').value = texto;
+  }
+  history.replaceState(null, '', location.pathname);
+}
+
 $('#forma').addEventListener('submit', async (e) => {
   e.preventDefault();
   const forma = e.target;
