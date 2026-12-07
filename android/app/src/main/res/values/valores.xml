@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nombre">MimaTuCV</string>
+    <string name="crear">Crear CV</string>
+    <string name="apto">¿Soy apto?</string>
+    <string name="linkedin">Revisar LinkedIn</string>
+    <string name="sitio_verificado" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://mimatucv.vercel.app\"}}]</string>
+    <string name="compartir" translatable="false">{\"action\": \"https://mimatucv.vercel.app/soy-apto\", \"method\": \"GET\", \"enctype\": \"application/x-www-form-urlencoded\", \"params\": {\"title\": \"titulo\", \"text\": \"texto\"}}</string>
+    <color name="fondo">#EEF5EF</color>
+    <color name="papel">#FFFFFF</color>
+    <color name="icono_fondo">#D3ECD9</color>
+</resources>
