@@ -16,7 +16,7 @@ from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 from flask import Flask, Response, abort, jsonify, render_template, request
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 from pypdf import PdfReader
 from pypdf.errors import DependencyError, PyPdfError
 
@@ -175,7 +175,15 @@ def leer_cv(archivo):
 # ---------- IA ----------
 
 def preguntar_gemini(prompt):
-    respuesta = cliente_ia.models.generate_content(model=GEMINI_MODEL, contents=prompt)
+    for espera in (2, 5, None):
+        try:
+            respuesta = cliente_ia.models.generate_content(model=GEMINI_MODEL, contents=prompt)
+            break
+        except errors.APIError as error:
+            # 503: modelo saturado, casi siempre pasa en segundos
+            if error.code != 503 or espera is None:
+                raise
+            time.sleep(espera)
     texto = (respuesta.text or "").strip()
     if not texto:
         raise ValueError("Gemini devolvió una respuesta vacía")
