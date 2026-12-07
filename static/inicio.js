@@ -25,6 +25,9 @@ function agregarVacante() {
 }
 $('#otra').addEventListener('click', agregarVacante);
 agregarVacante();
+// Enlace que comparte una empresa: /soy-apto#vacante=https://…
+const compartida = new URLSearchParams(location.hash.slice(1)).get('vacante') || '';
+if (/^https?:\/\//.test(compartida)) $('[data-url]').value = compartida;
 
 $('#forma').addEventListener('submit', async (e) => {
   e.preventDefault();

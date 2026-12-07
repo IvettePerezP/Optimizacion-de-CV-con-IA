@@ -1,3 +1,4 @@
+import hmac
 import io
 import ipaddress
 import json
@@ -11,6 +12,7 @@ import zlib
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from functools import lru_cache
 from urllib.parse import urljoin, urlsplit
 from xml.etree.ElementTree import ParseError
 
@@ -21,22 +23,22 @@ from bs4 import BeautifulSoup
 from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import fromstring as leer_xml
 from dotenv import load_dotenv
-from docx import Document
-from docx.shared import Pt
 from flask import Flask, Response, abort, jsonify, render_template, request, send_file
-from google import genai
-from google.genai import errors, types
 from pypdf import PdfReader
 from pypdf.errors import DependencyError, PyPdfError
 
 load_dotenv()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import almacen  # noqa: E402
 import linkedin  # noqa: E402
+import mcp  # noqa: E402
 import pagos  # noqa: E402
 from aptitud import MAX_REQUISITOS, revisar_requisitos, validar_requisitos_ia  # noqa: E402
+from blog import ARTICULOS  # noqa: E402
 from contenido import GUIAS, PREGUNTAS  # noqa: E402
 from diagnostico import comparar, diagnosticar, ocultar_contacto, restaurar_contacto  # noqa: E402
+from plantillas import DOCUMENTOS_LABORALES, OFICIOS  # noqa: E402
 
 SITIO = (os.getenv("SITIO_URL") or "https://mimatucv.vercel.app").rstrip("/")
 CONTACTO = os.getenv("CONTACTO_EMAIL") or ""
@@ -47,11 +49,18 @@ VERSION = (os.getenv("VERCEL_GIT_COMMIT_SHA") or ACTUALIZADO)[:10]
 
 api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite"
-cliente_ia = (
-    genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=40_000))
-    if api_key
-    else None
-)
+cliente_ia = bool(api_key)
+ADMIN_CLAVE = os.getenv("ADMIN_CLAVE") or ""
+INDEXNOW = "6f1d0c2b9a7e4f53b8d2e7a41c905fe3"  # no es secreta: prueba ante Bing y otros que el sitio es nuestro
+
+
+@lru_cache(maxsize=1)
+def gemini():
+    """Se carga hasta que alguien usa la IA: así las demás páginas arrancan más rápido."""
+    from google import genai
+    from google.genai import types
+    return genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=40_000))
+
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 app = Flask(
@@ -81,24 +90,31 @@ class ArchivoInvalido(ValueError):
 # ---------- Límite de uso ----------
 
 _usos = defaultdict(deque)
+# Solicitudes por IP cada 10 minutos. Son altos a propósito: en una escuela, todo el salón sale por la misma IP.
+LIMITES = {
+    "/generar_documento": 120, "/extraer_vacante": 120, "/pago/crear": 10, "/quejas/enviar": 10,
+    "/quejas/consultar": 30, "/administrar/lista": 10, "/administrar/responder": 60, "/mcp": 600,
+}
 
 
-def exceso_de_uso(limite=25, ventana=600):
-    """Freno básico por IP. Vive en memoria, así que cada instancia lleva su propia cuenta."""
+def exceso_de_uso(limite, ventana=600):
+    """Freno básico por IP y ruta. Vive en memoria, así que cada instancia lleva su propia cuenta."""
     ahora = time.time()
-    if len(_usos) > 5000:
+    if len(_usos) > 20000:
         _usos.clear()
-    usos = _usos[request.headers.get("X-Real-Ip") or request.remote_addr]
+    usos = _usos[(request.headers.get("X-Real-Ip") or request.remote_addr, request.path if request.path in LIMITES else "")]
     while usos and usos[0] < ahora - ventana:
         usos.popleft()
+    if len(usos) >= limite:
+        return True
     usos.append(ahora)
-    return len(usos) > limite
+    return False
 
 
 @app.before_request
 def limitar():
-    if request.method == "POST" and exceso_de_uso():
-        return jsonify({"error": "Hiciste muchas solicitudes seguidas. Espera 10 minutos."}), 429
+    if request.method == "POST" and exceso_de_uso(LIMITES.get(request.path, 300)):
+        return jsonify({"error": "Hay muchas solicitudes desde tu red. Espera 10 minutos."}), 429
 
 
 @app.after_request
@@ -112,6 +128,10 @@ def cabeceras_seguras(respuesta):
     respuesta.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     if request.method == "POST":
         respuesta.headers["Cache-Control"] = "no-store"  # traen el texto del CV
+    elif respuesta.status_code == 200 and request.endpoint != "estadisticas_datos":
+        # La red de Vercel guarda las páginas y las reparte sin despertar al servidor. Se renuevan en cada publicación.
+        navegador = 86400 if request.endpoint == "static" else 0
+        respuesta.headers["Cache-Control"] = f"public, max-age={navegador}, s-maxage=86400, stale-while-revalidate=604800"
     return respuesta
 
 
@@ -252,12 +272,19 @@ def leer_cv(archivo):
 
 # ---------- IA ----------
 
+class IaSaturada(Exception):
+    """Gemini rechazó la solicitud por exceso de uso."""
+
+
 def preguntar_gemini(prompt):
+    from google.genai import errors
     for espera in (2, 5, None):
         try:
-            respuesta = cliente_ia.models.generate_content(model=GEMINI_MODEL, contents=prompt)
+            respuesta = gemini().models.generate_content(model=GEMINI_MODEL, contents=prompt)
             break
         except errors.APIError as error:
+            if error.code == 429:
+                raise IaSaturada from error
             # 503: modelo saturado, casi siempre pasa en segundos
             if error.code != 503 or espera is None:
                 raise
@@ -377,6 +404,9 @@ def datos_comunes():
         "precio": pagos.PRECIO,
         "dias": pagos.DIAS,
         "guias": GUIAS,
+        "con_datos": almacen.activo(),
+        "guias_menu": [(f"/guias/{s}", g["corto"], g["descripcion"]) for s, g in list(GUIAS.items())[:5]],
+        "documentos_menu": [(f"/documentos/{s}", d["titulo"], d["descripcion"]) for s, d in list(DOCUMENTOS_LABORALES.items())[:3]],
         "actualizado": ACTUALIZADO,
         "anio": date.today().year,
     }
@@ -418,6 +448,71 @@ def precios():
     return render_template("precios.html")
 
 
+@app.get("/guias")
+def lista_guias():
+    total = sum(len(puntos) for g in GUIAS.values() for _, puntos in g["secciones"])
+    return render_template("guias.html", total=total)
+
+
+@app.get("/blog")
+def lista_blog():
+    return render_template("blog.html", articulos=ARTICULOS)
+
+
+@app.get("/blog/<slug>")
+def articulo(slug):
+    if slug not in ARTICULOS:
+        abort(404)
+    return render_template("articulo.html", a=ARTICULOS[slug], slug=slug, articulos=ARTICULOS)
+
+
+@app.get("/habilidades")
+def habilidades():
+    return render_template("habilidades.html", oficios=OFICIOS)
+
+
+@app.get("/documentos")
+def lista_documentos():
+    return render_template("documentos.html", laborales=DOCUMENTOS_LABORALES)
+
+
+@app.get("/documentos/<slug>")
+def documento_laboral(slug):
+    if slug not in DOCUMENTOS_LABORALES:
+        abort(404)
+    return render_template("documento.html", d=DOCUMENTOS_LABORALES[slug], slug=slug)
+
+
+@app.get("/escuelas-y-empresas")
+def escuelas():
+    return render_template("escuelas.html")
+
+
+@app.get("/conectar")
+def conectar():
+    return render_template("conectar.html", herramientas=mcp.HERRAMIENTAS)
+
+
+@app.get("/estadisticas")
+def estadisticas():
+    return render_template("estadisticas.html")
+
+
+@app.get("/quejas")
+def quejas():
+    return render_template("quejas.html", tipos=TIPOS_QUEJA)
+
+
+@app.get("/administrar")
+def administrar():
+    return render_template("administrar.html")
+
+
+@app.get(f"/{INDEXNOW}.txt")
+def indexnow():
+    return Response(INDEXNOW, mimetype="text/plain")
+
+
 @app.get("/guias/<slug>")
 def guia(slug):
     if slug not in GUIAS:
@@ -442,7 +537,12 @@ def robots():
 
 @app.get("/sitemap.xml")
 def sitemap():
-    rutas = ["/", "/soy-apto", "/linkedin", "/crear-cv", "/precios", *(f"/guias/{s}" for s in GUIAS), "/privacidad", "/terminos"]
+    rutas = [
+        "/", "/soy-apto", "/linkedin", "/crear-cv", "/habilidades", "/documentos",
+        *(f"/documentos/{s}" for s in DOCUMENTOS_LABORALES), "/guias", *(f"/guias/{s}" for s in GUIAS),
+        "/blog", *(f"/blog/{s}" for s in ARTICULOS), "/escuelas-y-empresas", "/conectar", "/precios",
+        *(("/estadisticas", "/quejas") if almacen.activo() else ()), "/privacidad", "/terminos",
+    ]
     urls = "".join(f"<url><loc>{SITIO}{r}</loc><lastmod>{ACTUALIZADO}</lastmod></url>" for r in rutas)
     return Response(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
@@ -462,9 +562,14 @@ def llms():
         f"- [¿Soy apto?]({SITIO}/soy-apto): compara a la persona y su CV con una vacante, requisito por requisito",
         f"- [Revisar LinkedIn]({SITIO}/linkedin): puntaje del perfil con el PDF de LinkedIn o texto pegado",
         f"- [Crear CV]({SITIO}/crear-cv): tres plantillas de una columna que se guardan como PDF o Word",
+        f"- [Habilidades y perfiles por oficio]({SITIO}/habilidades): {len(OFICIOS)} oficios con ejemplos para copiar",
+        f"- [Documentos laborales]({SITIO}/documentos): renuncia, recomendación, permiso, vacaciones y más, en Word",
+        f"- [Conectar con asistentes de IA]({SITIO}/conectar): servidor MCP público en {SITIO}/mcp",
         f"- [Precios]({SITIO}/precios): qué es gratis y qué incluye el pase", "",
         "## Guías", "",
         *(f"- [{g['titulo']}]({SITIO}/guias/{s}): {g['descripcion']}" for s, g in GUIAS.items()), "",
+        "## Blog", "",
+        *(f"- [{a['titulo']}]({SITIO}/blog/{s}): {a['descripcion']}" for s, a in ARTICULOS.items()), "",
         "## Preguntas frecuentes", "",
         *(f"- {p} {r}" for p, r in preguntas()),
     ]
@@ -472,6 +577,15 @@ def llms():
 
 
 # ---------- API ----------
+
+def contar(tipo, detalle=None):
+    """Suma al contador público. Si Redis falla, la persona no se entera."""
+    if almacen.activo():
+        try:
+            almacen.contar(tipo, detalle or {})
+        except Exception:
+            app.logger.warning("No se pudo actualizar el contador", exc_info=True)
+
 
 def cuerpo_json():
     data = request.get_json(silent=True)
@@ -543,6 +657,10 @@ def analizar():
                     vacante["requisitos"] = lista or vacante["requisitos"]
         except Exception:
             app.logger.exception("Error al comparar requisitos con la IA")
+    if len(texto.split()) >= 20:
+        contar("cv", {"vacantes": len(vacantes), "puntaje": resultado["puntaje"],
+                      **{f"area:{a}": v for a, v in resultado["areas"].items()},
+                      **{f"accion:{a['texto']}": 1 for a in resultado["acciones"]}})
     return jsonify(resultado)
 
 
@@ -567,6 +685,7 @@ def linkedin_revisar():
     if len(" ".join(perfil.values()).split()) < 5:
         return jsonify({"error": "Sube tu PDF de LinkedIn o pega al menos tu titular y tu «Acerca de»."}), 400
     extras = data.get("extras") if isinstance(data.get("extras"), list) else []
+    contar("linkedin")
     return jsonify(linkedin.revisar_perfil(
         perfil, extras, str(data.get("puesto") or "")[:200], str(data.get("vacante") or "")[:MAX_VACANTE]
     ))
@@ -575,6 +694,8 @@ def linkedin_revisar():
 @app.post("/word")
 def word():
     """Convierte una lista de [estilo, texto] en un documento de Word."""
+    from docx import Document
+    from docx.shared import Pt
     lineas = cuerpo_json().get("lineas")
     if not isinstance(lineas, list) or not lineas:
         return jsonify({"error": "No hay texto para guardar."}), 400
@@ -590,6 +711,7 @@ def word():
     salida = io.BytesIO()
     documento.save(salida)
     salida.seek(0)
+    contar("word")
     return send_file(salida, as_attachment=True, download_name="documento.docx",
                      mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
@@ -610,10 +732,112 @@ def generar_documento():
             tipo, texto_cv, str(data.get("titulo") or "")[:200], str(data.get("vacante") or "")[:MAX_VACANTE],
             str(data.get("confirmado") or "")[:1500],
         )
+    except IaSaturada:
+        app.logger.warning("Gemini llegó a su límite de uso")
+        return jsonify({"error": "Mucha gente está usando la IA. Espera un minuto e intenta de nuevo."}), 503
     except Exception:
         app.logger.exception("Error al generar el documento")
         return jsonify({"error": "No se pudo generar el documento. Intenta de nuevo en unos minutos."}), 502
+    contar("textos")
     return jsonify({"contenido": contenido})
+
+
+# ---------- Estadísticas, quejas y MCP ----------
+
+TIPOS_QUEJA = {
+    "queja": "Queja sobre el servicio", "reclamacion": "Reclamación de un pago", "falla": "Algo no funciona",
+    "datos": "Mis datos personales (derechos ARCO)", "sugerencia": "Sugerencia", "alianza": "Escuela, empresa o alianza",
+}
+APAGADO = {"error": "Esta parte todavía no está disponible."}
+
+
+@app.get("/estadisticas/datos")
+def estadisticas_datos():
+    if not almacen.activo():
+        return jsonify(APAGADO), 503
+    try:
+        respuesta = jsonify(almacen.estadisticas())
+    except Exception:
+        app.logger.exception("No se pudieron leer las estadísticas")
+        return jsonify({"error": "No se pudieron cargar las estadísticas."}), 502
+    # Aunque mil personas miren la página, Redis recibe una consulta cada 5 segundos
+    respuesta.headers["Cache-Control"] = "public, max-age=0, s-maxage=5, stale-while-revalidate=5"
+    return respuesta
+
+
+@app.post("/quejas/enviar")
+def queja_enviar():
+    data = cuerpo_json()
+    mensaje = str(data.get("mensaje") or "").strip()[:3000]
+    if data.get("sitio_web"):  # campo invisible: solo lo llenan los robots
+        return jsonify({"error": "No se pudo enviar."}), 400
+    if not isinstance(data.get("tipo"), str) or data["tipo"] not in TIPOS_QUEJA or len(mensaje) < 10:
+        return jsonify({"error": "Elige el tipo y cuéntanos qué pasó en al menos 10 letras."}), 400
+    if not almacen.activo():
+        return jsonify(APAGADO), 503
+    try:
+        return jsonify({"folio": almacen.guardar_queja(data["tipo"], mensaje, str(data.get("contacto") or "").strip()[:200])})
+    except Exception:
+        app.logger.exception("No se pudo guardar la queja")
+        return jsonify({"error": "No se pudo guardar. Copia tu mensaje e intenta de nuevo en unos minutos."}), 502
+
+
+@app.post("/quejas/consultar")
+def queja_consultar():
+    folio = str(cuerpo_json().get("folio") or "").strip().upper()
+    if not re.fullmatch(r"MIMA-[A-Z2-9]{12}", folio):
+        return jsonify({"error": "Revisa el folio. Empieza con MIMA- y tiene 12 letras o números."}), 400
+    if not almacen.activo():
+        return jsonify(APAGADO), 503
+    try:
+        queja = almacen.leer_queja(folio)
+    except Exception:
+        app.logger.exception("No se pudo leer la queja")
+        return jsonify({"error": "No se pudo consultar. Intenta de nuevo."}), 502
+    if not queja:
+        return jsonify({"error": "No encontramos ese folio."}), 404
+    return jsonify({"fecha": queja["fecha"], "tipo": TIPOS_QUEJA.get(queja["tipo"], ""), "respuesta": queja["respuesta"]})
+
+
+def es_admin(data):
+    return len(ADMIN_CLAVE) >= 12 and hmac.compare_digest(str(data.get("clave") or "").encode(), ADMIN_CLAVE.encode())
+
+
+@app.post("/administrar/lista")
+def admin_lista():
+    if not es_admin(cuerpo_json()):
+        return jsonify({"error": "Clave incorrecta."}), 403
+    if not almacen.activo():
+        return jsonify(APAGADO), 503
+    return jsonify({"quejas": [{**q, "tipo": TIPOS_QUEJA.get(q["tipo"], q["tipo"])} for q in almacen.listar_quejas()]})
+
+
+@app.post("/administrar/responder")
+def admin_responder():
+    data = cuerpo_json()
+    if not es_admin(data):
+        return jsonify({"error": "Clave incorrecta."}), 403
+    if not almacen.activo():
+        return jsonify(APAGADO), 503
+    if not almacen.responder_queja(str(data.get("folio") or ""), str(data.get("respuesta") or "").strip()[:3000]):
+        return jsonify({"error": "No encontramos ese folio."}), 404
+    return jsonify({"listo": True})
+
+
+@app.route("/mcp", methods=["GET", "POST", "DELETE"])
+def servidor_mcp():
+    if request.method != "POST":
+        return Response(status=405, headers={"Allow": "POST"})
+    origen = request.headers.get("Origin")
+    if origen and origen not in (*mcp.ORIGENES, SITIO):
+        return Response(status=403)
+    version = request.headers.get("MCP-Protocol-Version")
+    if version and version not in mcp.VERSIONES:
+        return Response(status=400)
+    respuesta = mcp.responder(request.get_json(silent=True), GUIAS, SITIO)
+    if respuesta is None:
+        return Response(status=202)
+    return jsonify(respuesta), 400 if respuesta["id"] is None and "error" in respuesta else 200
 
 
 @app.post("/pago/crear")

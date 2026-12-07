@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Documentos laborales en Word gratis | MimaTuCV{% endblock %}
+{% block descripcion %}Carta de renuncia, presentación y recomendación, solicitud de permiso, vacaciones y constancia. Llénalos y descárgalos en Word.{% endblock %}
+{% block contenido %}
+<section class="bloque">
+  <h1>Documentos laborales</h1>
+  <p class="entrada">Llena los espacios y descarga tu documento en Word.</p>
+  <ul class="tarjetas">{% for s, d in laborales.items() %}<li><a href="/documentos/{{ s }}"><h2>{{ d.titulo }}</h2><p>{{ d.descripcion }}</p></a></li>{% endfor %}</ul>
+</section>
+{% endblock %}

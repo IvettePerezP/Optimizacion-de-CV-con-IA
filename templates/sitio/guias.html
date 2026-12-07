@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Guías gratis para buscar trabajo | MimaTuCV{% endblock %}
+{% block descripcion %}{{ total }} consejos en {{ guias | length }} guías gratis: CV, entrevista, carta de presentación, LinkedIn y cómo detectar vacantes falsas.{% endblock %}
+{% block contenido %}
+<section class="bloque">
+  <h1>Guías Botiquín</h1>
+  <p class="entrada">Primeros auxilios para buscar trabajo: {{ total }} consejos en {{ guias | length }} guías. Son gratis, no piden registro y no necesitas subir tu CV.</p>
+  <ul class="tarjetas">{% for s, g in guias.items() %}
+    <li><a href="/guias/{{ s }}"><h2>{{ g.corto }}</h2><p>{{ g.descripcion }}</p>
+    {% set n = namespace(t=0) %}{% for _, p in g.secciones %}{% set n.t = n.t + p | length %}{% endfor %}<span class="etiqueta">{{ n.t }} {{ "preguntas" if g.practica else "consejos" }}{{ ", con práctica" if g.practica }}</span></a></li>{% endfor %}
+  </ul>
+  <h2>¿Por dónde empiezo?</h2>
+  <div class="tabla"><table>
+    <tr><th scope="row">No tengo CV</th><td><a href="/guias/hacer-un-cv">Aprende qué lleva</a> y <a href="/crear-cv">créalo aquí</a>. Si es tu primer empleo, lee <a href="/guias/cv-sin-experiencia">CV sin experiencia</a>.</td></tr>
+    <tr><th scope="row">No sé qué habilidades poner</th><td>Busca tu oficio en <a href="/habilidades">habilidades y perfiles</a>.</td></tr>
+    <tr><th scope="row">Encontré una vacante</th><td><a href="/guias/leer-una-vacante">Comprueba que sea real</a> y mira <a href="/soy-apto">si eres apto</a>.</td></tr>
+    <tr><th scope="row">Ya me llamaron</th><td><a href="/guias/entrevista-de-trabajo">Practica la entrevista</a>.</td></tr>
+    <tr><th scope="row">Quiero que me encuentren</th><td><a href="/linkedin">Revisa tu LinkedIn</a> y mejóralo <a href="/guias/perfil-de-linkedin">sección por sección</a>.</td></tr>
+    <tr><th scope="row">Necesito otro documento</th><td>Renuncia, permiso, vacaciones y más en <a href="/documentos">documentos laborales</a>.</td></tr>
+  </table></div>
+</section>
+{% endblock %}

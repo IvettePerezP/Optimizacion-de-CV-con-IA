@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Quejas y reclamaciones | MimaTuCV{% endblock %}
+{% block descripcion %}Envía una queja, reclamación, falla, sugerencia o solicitud sobre tus datos y consulta la respuesta con tu folio.{% endblock %}
+{% block cabeza %}{% if not con_datos %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+{% block contenido %}
+<section class="bloque angosto">
+  <h1>Quejas y reclamaciones</h1>
+  {% if con_datos %}
+  <p class="entrada">Cuéntanos qué pasó. Te damos un folio y aquí mismo podrás leer la respuesta. No necesitas dejar tu nombre.</p>
+  <form id="queja">
+    <label>¿De qué se trata?<select name="tipo">{% for clave, nombre in tipos.items() %}<option value="{{ clave }}">{{ nombre }}</option>{% endfor %}</select></label>
+    <label>¿Qué pasó?<textarea name="mensaje" rows="6" minlength="10" maxlength="3000" required></textarea></label>
+    <label>Correo (opcional)<input name="contacto" type="email" maxlength="200" autocomplete="email"></label>
+    <label class="trampa" aria-hidden="true">No llenes este campo<input name="sitio_web" tabindex="-1" autocomplete="off"></label>
+    <p>No escribas contraseñas, datos de tu tarjeta ni documentos de identidad. Guardamos tu mensaje un año. Lee el <a href="/privacidad">aviso de privacidad</a>.</p>
+    <button class="boton lleno">Enviar</button>
+    <p class="aviso" id="aviso" role="status"></p>
+  </form>
+  <h2>Consultar un folio</h2>
+  <form id="consulta"><label>Folio<input name="folio" placeholder="MIMA-" required autocomplete="off" spellcheck="false"></label><button class="boton">Ver respuesta</button><p class="aviso" id="estado" role="status"></p></form>
+  {% else %}<p>El formulario todavía no está disponible.{% if contacto %} Escríbenos a <a href="mailto:{{ contacto }}">{{ contacto }}</a>.{% endif %}</p>{% endif %}
+  {% if pagos_activos %}<p>Si pagaste y no quedas conforme, también puedes acudir a <a href="https://www.gob.mx/profeco">Profeco</a>.</p>{% endif %}
+</section>
+{% endblock %}
+{% block guiones %}{% if con_datos %}<script src="/static/comun.js?v={{ version }}" defer></script><script src="/static/quejas.js?v={{ version }}" defer></script>{% endif %}{% endblock %}

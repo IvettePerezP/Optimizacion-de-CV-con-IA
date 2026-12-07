@@ -13,7 +13,10 @@ Nació como mi proyecto de titulación de Ingeniería en Mecatrónica en la UTSV
 - **LinkedIn:** puntaje del perfil con el PDF que exporta LinkedIn o con texto pegado. No visita linkedin.com.
 - **IA opcional (Gemini):** nivel, puestos sugeridos, consejos, CV mejorado, carta, preguntas de entrevista, titulares y «Acerca de» para LinkedIn.
 - **Creador de CV:** tres plantillas de una columna que se guardan como PDF o Word. El borrador se queda en el navegador.
-- **Pase de pago opcional:** Checkout Pro de Mercado Pago, sin base de datos.
+- **Guías, blog, habilidades por oficio y documentos laborales:** textos propios, con práctica de entrevista.
+- **Estadísticas en vivo y quejas con folio:** opcionales, con Upstash Redis.
+- **Servidor MCP:** `/mcp`, para usar las herramientas desde asistentes de IA.
+- **Pase de pago opcional:** Checkout Pro de Mercado Pago.
 
 ## Instalación
 
@@ -36,7 +39,9 @@ Abre http://localhost:5000. Las variables están explicadas en `.env.example`. S
 - `Herramientas_Extra/api/aptitud.py`: requisitos de la vacante contra el CV
 - `Herramientas_Extra/api/linkedin.py`: revisión del perfil de LinkedIn
 - `Herramientas_Extra/api/pagos.py`: Mercado Pago
-- `Herramientas_Extra/api/contenido.py`: preguntas frecuentes y guías
+- `Herramientas_Extra/api/contenido.py`, `guias.py`, `blog.py` y `plantillas.py`: textos
+- `Herramientas_Extra/api/almacen.py`: estadísticas y quejas en Redis
+- `Herramientas_Extra/api/mcp.py`: servidor MCP
 - `templates/sitio/` y `static/`: interfaz
 - `server.ts`, `templates/index.html` y `templates/editor.html`: versión anterior en Node.js
 

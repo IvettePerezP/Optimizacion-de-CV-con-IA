@@ -12,6 +12,9 @@
     <li><b>Tu CV, tu perfil de LinkedIn, las vacantes y tus respuestas sobre los requisitos:</b> para calcular los resultados, compararlos y generar los documentos que pides. Se procesan en memoria y no los guardamos.</li>
     <li><b>Lo que escribes en «Crear CV»:</b> el borrador se guarda solo en tu navegador y puedes borrarlo desde ahí. Si lo revisas, lo descargas en Word o pides ayuda con IA, el texto pasa por nuestro servidor y no lo guardamos.</li>
     <li><b>Tu dirección IP:</b> para evitar abusos. El servidor también puede registrarla en sus bitácoras técnicas.</li>
+    {% if con_datos %}<li><b>Quejas y reclamaciones:</b> guardamos tu mensaje, el contacto que quieras dejar y nuestra respuesta para darle seguimiento. Se borran después de un año.</li>
+    <li><b>Estadísticas:</b> sumamos cuántas veces se usa cada herramienta, los puntajes y las fallas más comunes. Son totales: no guardamos a quién pertenecen.</li>{% endif %}
+    <li><b>Asistentes de IA:</b> si conectas MimaTuCV con Claude, ChatGPT u otro asistente, el texto que nos mande se procesa en memoria y no se guarda. Ese asistente tiene su propio aviso.</li>
     <li><b>Tu pago:</b> lo procesa Mercado Pago. Nosotros consultamos el estado de la orden; no vemos los datos de tu tarjeta.</li>
   </ul>
   <p>No pongas en tu CV datos de salud, religión, afiliación política ni documentos de identidad. No los necesitamos.</p>
@@ -19,13 +22,14 @@
   <ul>
     <li><b>Vercel</b> aloja el sitio.</li>
     <li><b>Google Gemini</b> recibe el texto de tu CV o perfil, sin correo, teléfono ni enlaces, solo si marcas la casilla de IA o usas un botón que genera texto. Si lees una vacante por enlace, también recibe su texto. También quitamos tu nombre si lo reconocemos en el encabezado, pero puede fallar. Tu historial (empresas, escuelas y fechas) sí va en ese texto. Según el plan de la API, Google puede usarlo para mejorar sus productos y personas pueden revisarlo. Lee los <a href="https://ai.google.dev/gemini-api/terms">términos de su API</a>.</li>
+    {% if con_datos %}<li><b>Upstash</b> guarda las quejas y las estadísticas.</li>{% endif %}
     <li><b>Mercado Pago</b> procesa los pagos.</li>
   </ul>
   <p>Estas empresas pueden tratar los datos fuera de México. No vendemos tus datos ni los usamos para publicidad.</p>
   <h2>Cómo limitar el uso</h2>
   <p>Si no marcas la casilla de IA ni generas textos, tu CV y tu perfil no se envían a Google. Los puntajes funcionan igual.</p>
   <h2>Tus derechos</h2>
-  <p>Puedes pedir acceso, rectificación, cancelación u oposición (derechos ARCO), o revocar tu consentimiento{% if contacto %}, por el correo de arriba. Di qué derecho quieres ejercer y cómo responderte{% endif %}. Como no guardamos tu CV, normalmente no habrá una copia que borrar.</p>
+  <p>Puedes pedir acceso, rectificación, cancelación u oposición (derechos ARCO), o revocar tu consentimiento{% if contacto %}, por el correo de arriba{% endif %}{% if con_datos %}{{ " o" if contacto else "," }} en <a href="/quejas">quejas y reclamaciones</a>{% endif %}. Di qué derecho quieres ejercer. Como no guardamos tu CV, normalmente no habrá una copia que borrar.</p>
   <h2>Almacenamiento en tu navegador</h2>
   <p>No usamos cookies de publicidad ni de seguimiento. Guardamos en tu navegador el borrador de tu CV, el texto que mandas de «Crear CV» a revisión (hasta que cierras la pestaña) y el código de tu pase.</p>
   <h2>Cambios</h2>

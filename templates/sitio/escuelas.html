@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}MimaTuCV para escuelas, bolsas de trabajo y empresas{% endblock %}
+{% block descripcion %}Usa MimaTuCV gratis en un taller de CV o comparte un enlace para que cada candidato compare su perfil con tu vacante antes de postularse.{% endblock %}
+{% block contenido %}
+<section class="bloque angosto">
+  <h1>Para escuelas y empresas</h1>
+  <h2>Escuelas y bolsas de trabajo</h2>
+  <p>Un taller de una hora, gratis y sin crear cuentas:</p>
+  <ol><li>Cada quien <a href="/">revisa su CV</a> y anota su puntaje.</li><li>Corrige las tres primeras cosas de la lista.</li><li>Elige una vacante real y la compara en <a href="/soy-apto">¿Soy apto?</a></li><li>Practica tres <a href="/guias/entrevista-de-trabajo">preguntas de entrevista</a> en pareja.</li></ol>
+  <p>Con grupos grandes, usen el puntaje sin IA: responde más rápido y no depende de los límites de Google. La herramienta es para personas de 18 años o más.</p>
+  <h2>Empresas que contratan</h2>
+  <p>Pega el enlace de tu vacante y te damos otro para compartir. Quien lo abra podrá ver qué requisitos cumple antes de postularse. Tú no recibes su CV ni su resultado.</p>
+  <form id="generar"><label>Enlace público de tu vacante<input type="url" id="vacante" placeholder="https://" required></label><button class="boton lleno">Crear enlace</button></form>
+  <p class="aviso" id="aviso" role="status"></p>
+  <label id="resultado" hidden>Enlace para compartir<input id="enlace" readonly></label>
+  <p>No usamos MimaTuCV para descartar personas ni vendemos sus datos.</p>
+  {% if con_datos %}<h2>¿Quieres proponer algo?</h2><p><a href="/quejas?tipo=alianza">Escríbenos</a> y consulta la respuesta con tu folio.</p>{% endif %}
+</section>
+{% endblock %}
+{% block guiones %}<script src="/static/escuelas.js?v={{ version }}" defer></script>{% endblock %}

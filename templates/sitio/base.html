@@ -25,15 +25,21 @@
 <a class="saltar" href="#contenido">Ir al contenido</a>
 <header class="barra">
   <a class="marca" href="/"><img src="/static/logo.svg" alt="" width="36" height="36">MimaTuCV</a>
-  <nav aria-label="Principal"><a href="/crear-cv">Crear CV</a><a href="/">Revisar CV</a><a href="/soy-apto">¿Soy apto?</a><a href="/linkedin">LinkedIn</a>{% if pagos_activos %}<a href="/precios">Precios</a>{% endif %}</nav>
+  <nav aria-label="Principal">{% for nombre, enlaces in [
+    ("Herramientas", [("/crear-cv", "Crear CV", "Plantillas en PDF y Word"), ("/", "Revisar CV", "Puntaje y qué arreglar"), ("/soy-apto", "¿Soy apto?", "Tú y tu CV frente a una vacante"), ("/linkedin", "Revisar LinkedIn", "Titular, «Acerca de» y aptitudes")]),
+    ("Plantillas", [("/crear-cv", "Plantillas de CV", "Clásica, moderna, compacta y Harvard"), ("/habilidades", "Habilidades y perfiles", "Por oficio, para copiar")] + documentos_menu + [("/documentos", "Todos los documentos", "Permiso, vacaciones, constancia")]),
+    ("Guías", guias_menu + [("/guias", "Todas las guías", "Encuentra por dónde empezar")]),
+    ("Más", [("/blog", "Blog", "Artículos para buscar trabajo")] + ([("/estadisticas", "Estadísticas", "Uso del sitio en vivo"), ("/quejas", "Quejas y reclamaciones", "Con folio para dar seguimiento")] if con_datos else []) + [("/escuelas-y-empresas", "Escuelas y empresas", "Úsalo con tu grupo o en tus vacantes"), ("/conectar", "Conectar con tu IA", "Claude, ChatGPT y otros"), ("/#preguntas", "Preguntas frecuentes", "Precio, privacidad y puntaje"), ("/precios", "Precios", "Qué es gratis")]),
+  ] %}<details class="menu" name="menu"><summary>{{ nombre }}</summary><ul>{% for ruta, titulo, detalle in enlaces %}<li><a href="{{ ruta }}"><b>{{ titulo }}</b><span>{{ detalle }}</span></a></li>{% endfor %}</ul></details>{% endfor %}</nav>
 </header>
 <main id="contenido">{% block contenido %}{% endblock %}</main>
 <footer class="pie">
   <div><b>Herramientas</b><a href="/crear-cv">Crear CV</a><a href="/">Revisar CV</a><a href="/soy-apto">¿Soy apto para la vacante?</a><a href="/linkedin">Revisar LinkedIn</a><a href="/precios">Precios</a></div>
-  <div><b>Guías</b>{% for s, g in guias.items() %}<a href="/guias/{{ s }}">{{ g.titulo }}</a>{% endfor %}</div>
-  <div><b>Legal</b><a href="/privacidad">Aviso de privacidad</a><a href="/terminos">Términos de uso</a></div>
+  <div><b>Recursos</b><a href="/guias">Guías</a><a href="/blog">Blog</a><a href="/habilidades">Habilidades por oficio</a><a href="/documentos">Documentos laborales</a></div>
+  <div><b>MimaTuCV</b>{% if con_datos %}<a href="/quejas">Quejas y reclamaciones</a><a href="/estadisticas">Estadísticas</a>{% endif %}<a href="/escuelas-y-empresas">Escuelas y empresas</a><a href="/conectar">Conectar con tu IA</a><a href="/privacidad">Aviso de privacidad</a><a href="/terminos">Términos de uso</a></div>
   <p>© {{ anio }} MimaTuCV.</p>
 </footer>
+<script src="/static/menu.js?v={{ version }}" defer></script>
 {% block guiones %}{% endblock %}
 </body>
 </html>

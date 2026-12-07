@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Blog: consejos para buscar trabajo | MimaTuCV{% endblock %}
+{% block descripcion %}Artículos cortos sobre CV, entrevistas, vacantes, inteligencia artificial y fraudes de empleo.{% endblock %}
+{% block contenido %}
+<section class="bloque">
+  <h1>Blog</h1>
+  <p class="entrada">Artículos cortos para resolver una duda a la vez.</p>
+  <ul class="tarjetas">{% for s, a in articulos.items() %}<li><a href="/blog/{{ s }}"><span class="etiqueta">{{ a.categoria }}</span><h2>{{ a.titulo }}</h2><p>{{ a.descripcion }}</p><small>{{ a.minutos }} min de lectura</small></a></li>{% endfor %}</ul>
+</section>
+{% endblock %}

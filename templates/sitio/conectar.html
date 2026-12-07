@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Usa MimaTuCV desde Claude o ChatGPT (MCP) | MimaTuCV{% endblock %}
+{% block descripcion %}Conecta MimaTuCV con tu asistente de IA para revisar tu CV, compararlo con vacantes y mejorar tu LinkedIn sin salir del chat.{% endblock %}
+{% block contenido %}
+<section class="bloque angosto">
+  <h1>Usa MimaTuCV desde tu IA</h1>
+  <p class="entrada">Si tu asistente acepta conectores MCP, como Claude o ChatGPT, puede usar nuestras herramientas dentro del chat. Es gratis y no pide cuenta.</p>
+  <h2>Cómo conectarlo</h2>
+  <ol><li>En la configuración de tu asistente, busca «Conectores» y la opción para agregar uno personalizado. Puede depender de tu plan.</li><li>Pega esta dirección: <code>{{ sitio }}/mcp</code></li><li>Deja la autenticación vacía o en «Ninguna».</li><li>Pídele: «Revisa mi CV con MimaTuCV».</li></ol>
+  <h2>Qué puede hacer</h2>
+  <ul>{% for h in herramientas %}<li><b>{{ h.title }}:</b> {{ h.description }}</li>{% endfor %}</ul>
+  <h2>Tus datos</h2>
+  <p>Procesamos el texto en memoria y no lo guardamos. Tu asistente sí puede guardar la conversación según su propio aviso. Antes de pegar tu CV, quita tu teléfono, correo y dirección: no hacen falta.</p>
+</section>
+{% endblock %}

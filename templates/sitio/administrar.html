@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Administrar | MimaTuCV{% endblock %}
+{% block descripcion %}Acceso privado.{% endblock %}
+{% block cabeza %}<meta name="robots" content="noindex">{% endblock %}
+{% block contenido %}
+<section class="bloque angosto"><h1>Administrar quejas</h1>
+  <form id="entrar"><label>Clave<input id="clave" type="password" autocomplete="current-password" required></label><button class="boton lleno">Ver quejas</button></form>
+  <p class="aviso" id="aviso" role="status"></p><div id="lista"></div></section>
+{% endblock %}
+{% block guiones %}<script src="/static/comun.js?v={{ version }}" defer></script><script src="/static/administrar.js?v={{ version }}" defer></script>{% endblock %}
