@@ -2,7 +2,7 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% block titulo %}{% endblock %}</title>
 <meta name="description" content="{% block descripcion %}{% endblock %}">
 <link rel="canonical" href="{{ sitio }}{{ request.path }}">
@@ -14,7 +14,10 @@
 <meta property="og:url" content="{{ sitio }}{{ request.path }}">
 <meta property="og:image" content="{{ sitio }}/static/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#14342b">
+<meta name="theme-color" content="#eef5ef">
+<meta name="apple-mobile-web-app-title" content="MimaTuCV">
+<link rel="manifest" href="/static/app.webmanifest">
+<link rel="apple-touch-icon" href="/static/icono-apple.png">
 {% if google_verificacion %}<meta name="google-site-verification" content="{{ google_verificacion }}">{% endif %}
 <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/static/bricolage.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,15 +28,22 @@
 <a class="saltar" href="#contenido">Ir al contenido</a>
 <header class="barra">
   <a class="marca" href="/"><img src="/static/logo.svg" alt="" width="36" height="36">MimaTuCV</a>
-  <nav aria-label="Principal"><a href="/crear-cv">Crear CV</a><a href="/">Revisar CV</a><a href="/soy-apto">¿Soy apto?</a><a href="/linkedin">LinkedIn</a>{% if pagos_activos %}<a href="/precios">Precios</a>{% endif %}</nav>
+  <nav aria-label="Principal">
+    <a href="/crear-cv"{% if request.path == "/crear-cv" %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>Crear CV</a>
+    <a href="/"{% if request.path == "/" %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13zM15.5 15.5L21 21M8 10.5l2 2 3-4"/></svg>Revisar CV</a>
+    <a href="/soy-apto"{% if request.path == "/soy-apto" %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M4 12h6M4 18h6M13 16l3 3 5-7"/></svg>¿Soy apto?</a>
+    <a href="/linkedin"{% if request.path == "/linkedin" %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.500-6.500 8-6.500s8 2.500 8 6.500"/></svg>LinkedIn</a>
+    {% if pagos_activos %}<a class="solo-web" href="/precios">Precios</a>{% endif %}
+  </nav>
 </header>
 <main id="contenido">{% block contenido %}{% endblock %}</main>
 <footer class="pie">
-  <div><b>Herramientas</b><a href="/crear-cv">Crear CV</a><a href="/">Revisar CV</a><a href="/soy-apto">¿Soy apto para la vacante?</a><a href="/linkedin">Revisar LinkedIn</a><a href="/precios">Precios</a></div>
+  <div><b>Herramientas</b><a href="/crear-cv">Crear CV</a><a href="/">Revisar CV</a><a href="/soy-apto">¿Soy apto para la vacante?</a><a href="/linkedin">Revisar LinkedIn</a><a class="solo-web" href="/app">App para iPhone y Android</a><a href="/precios">Precios</a></div>
   <div><b>Guías</b>{% for s, g in guias.items() %}<a href="/guias/{{ s }}">{{ g.titulo }}</a>{% endfor %}</div>
   <div><b>Legal</b><a href="/privacidad">Aviso de privacidad</a><a href="/terminos">Términos de uso</a></div>
   <p>© {{ anio }} MimaTuCV.</p>
 </footer>
+<script src="/static/app.js?v={{ version }}" defer></script>
 {% block guiones %}{% endblock %}
 </body>
 </html>

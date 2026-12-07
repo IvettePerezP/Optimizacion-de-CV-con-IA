@@ -94,7 +94,17 @@ for (const tipo of Object.keys(CAMPOS)) (guardado[tipo]?.length ? guardado[tipo]
 forma.addEventListener('input', pintar);
 forma.addEventListener('submit', (e) => e.preventDefault());
 document.querySelectorAll('[data-agregar]').forEach((b) => b.addEventListener('click', () => agregar(b.dataset.agregar)));
-$('#guardar').addEventListener('click', () => {
+$('#guardar').addEventListener('click', async () => {
+  // En el celular el PDF se descarga directo; en computadora se usa la ventana de impresión.
+  if (matchMedia('(pointer:coarse)').matches) {
+    if (!tieneNombre()) return;
+    $('#aviso').textContent = 'Creando tu PDF…';
+    try {
+      await bajar('pdf', { lineas: lineasCv(), plantilla: leer().plantilla }, 'CV ' + forma.elements.nombre.value.trim());
+      $('#aviso').textContent = 'Listo.';
+    } catch (e) { $('#aviso').textContent = e.message; }
+    return;
+  }
   const titulo = document.title;
   document.title = 'CV ' + (forma.elements.nombre.value || 'MimaTuCV');
   print();
@@ -111,7 +121,7 @@ pintar();
 
 // ---------- Word, IA y revisión ----------
 const ESTILOS = { H2: 'titulo', H3: 'seccion', H4: 'subtitulo', LI: 'punto' };
-const lineasCv = () => [...hoja.querySelectorAll('h2,h3,h4,p:not(.vacio),li')].map((n) => [ESTILOS[n.tagName] || 'texto', n.textContent]);
+const lineasCv = () => [...hoja.querySelectorAll('h2,h3,h4,p:not(.vacio),li')].map((n) => [ESTILOS[n.tagName] || n.className || 'texto', n.textContent]);
 // Sin nombre ni contacto: es lo único que se manda a la IA desde aquí.
 const sinContacto = () => [...hoja.querySelectorAll('h3,h4,p:not(.contacto),li')].map((n) => n.textContent).join('\n');
 const tieneNombre = () => {

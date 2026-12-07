@@ -13,6 +13,7 @@ Nació como mi proyecto de titulación de Ingeniería en Mecatrónica en la UTSV
 - **LinkedIn:** puntaje del perfil con el PDF que exporta LinkedIn o con texto pegado. No visita linkedin.com.
 - **IA opcional (Gemini):** nivel, puestos sugeridos, consejos, CV mejorado, carta, preguntas de entrevista, titulares y «Acerca de» para LinkedIn.
 - **Creador de CV:** tres plantillas de una columna que se guardan como PDF o Word. El borrador se queda en el navegador.
+- **App para iPhone y Android:** es una PWA que se instala desde https://mimatucv.vercel.app/app. Abre sin internet y, en Android, recibe vacantes desde «Compartir».
 - **Pase de pago opcional:** Checkout Pro de Mercado Pago, sin base de datos.
 
 ## Instalación
@@ -35,6 +36,7 @@ Abre http://localhost:5000. Las variables están explicadas en `.env.example`. S
 - `Herramientas_Extra/api/diagnostico.py`: reglas del puntaje
 - `Herramientas_Extra/api/aptitud.py`: requisitos de la vacante contra el CV
 - `Herramientas_Extra/api/linkedin.py`: revisión del perfil de LinkedIn
+- `Herramientas_Extra/api/archivo_pdf.py`: PDF del CV para el celular
 - `Herramientas_Extra/api/pagos.py`: Mercado Pago
 - `Herramientas_Extra/api/contenido.py`: preguntas frecuentes y guías
 - `templates/sitio/` y `static/`: interfaz

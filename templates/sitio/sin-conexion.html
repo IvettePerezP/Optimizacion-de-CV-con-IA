@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Sin conexión | MimaTuCV{% endblock %}
+{% block descripcion %}No hay internet.{% endblock %}
+{% block cabeza %}<meta name="robots" content="noindex">{% endblock %}
+{% block contenido %}
+<article class="bloque angosto">
+  <h1>No hay internet</h1>
+  <p>Esta página necesita conexión. Mientras vuelve, puedes seguir escribiendo tu CV: el borrador se guarda en tu teléfono.</p>
+  <p><a class="boton lleno" href="/crear-cv">Seguir con mi CV</a></p>
+</article>
+{% endblock %}
