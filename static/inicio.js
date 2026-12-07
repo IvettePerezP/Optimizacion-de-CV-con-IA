@@ -1,101 +1,134 @@
-const $ = (s) => document.querySelector(s);
 const MAX_VACANTES = 5;
-let ultimo = null;
-let tipoDoc = 'cv';
-
-const leerCodigo = () => { try { return localStorage.getItem('pase') || ''; } catch { return ''; } };
-const nodo = (etiqueta, texto, clase) => {
-  const n = document.createElement(etiqueta);
-  if (texto != null) n.textContent = texto;
-  if (clase) n.className = clase;
-  return n;
-};
-
-async function pedir(url, opciones) {
-  let r;
-  try { r = await fetch(url, { method: 'POST', ...opciones }); } catch { throw new Error('No hay conexión. Revisa tu internet e intenta de nuevo.'); }
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    const e = new Error(d.error || (r.status === 413 ? 'El archivo pesa más de 4 MB.' : 'Algo falló. Intenta de nuevo.'));
-    e.pago = d.pago;
-    throw e;
-  }
-  return d;
-}
-const json = (datos) => ({ headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
-
-// ---------- Archivo ----------
+const CV_CREADO = 'mimatucv-texto';
 const entrada = $('#cv');
-const textoArchivo = $('#archivo').textContent;
-entrada.addEventListener('change', () => { $('#archivo').textContent = entrada.files[0]?.name || textoArchivo; });
-['dragover', 'dragleave', 'drop'].forEach((tipo) => $('#soltar').addEventListener(tipo, (e) => {
-  e.preventDefault();
-  $('#soltar').classList.toggle('encima', tipo === 'dragover');
-  if (tipo === 'drop' && e.dataTransfer.files.length) {
-    entrada.files = e.dataTransfer.files;
-    entrada.dispatchEvent(new Event('change'));
-  }
-}));
+let ultimo = null;
 
-// ---------- Vacantes ----------
+activarSoltar(entrada);
+let creado = '';
+try { creado = sessionStorage.getItem(CV_CREADO) || ''; } catch { /* sin almacenamiento */ }
+function usarCreado(si) {
+  if (!si) creado = '';
+  $('#soltar').hidden = si;
+  $('#cv-creado').hidden = !si;
+  entrada.required = !si;
+}
+usarCreado(Boolean(creado));
+$('#otro-cv').addEventListener('click', () => {
+  try { sessionStorage.removeItem(CV_CREADO); } catch { /* sin almacenamiento */ }
+  usarCreado(false);
+});
+
 function agregarVacante() {
   const n = $('#vacantes').children.length + 1;
-  const caja = nodo('fieldset');
-  caja.innerHTML = `<legend>Vacante ${n}</legend>
-    <label>Puesto<input name="vacante_titulo" maxlength="200"></label>
-    <label>Enlace de la vacante<input type="url" placeholder="https://" data-url></label>
-    <label>Descripción<textarea name="vacante_desc" rows="4" placeholder="Pega aquí los requisitos"></textarea></label>
-    <p class="aviso" role="status"></p>`;
-  const [titulo, url] = caja.querySelectorAll('input');
-  const desc = caja.querySelector('textarea');
-  const aviso = caja.querySelector('.aviso');
-  url.addEventListener('change', async () => {
-    if (!url.value.startsWith('http')) return;
-    aviso.textContent = 'Leyendo la vacante…';
-    try {
-      const d = await pedir('/extraer_vacante', json({ url: url.value }));
-      if (d.titulo && !titulo.value) titulo.value = d.titulo;
-      desc.value = d.descripcion;
-      aviso.textContent = 'Listo. Revisa que la descripción esté completa.';
-    } catch (e) { aviso.textContent = e.message; }
-  });
-  $('#vacantes').append(caja);
+  $('#vacantes').append(crearVacante(n));
   $('#otra').hidden = n >= MAX_VACANTES;
 }
 $('#otra').addEventListener('click', agregarVacante);
 agregarVacante();
 
-// ---------- Revisión ----------
 $('#forma').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const forma = e.target;
   const boton = $('#revisar');
   boton.disabled = true;
   $('#aviso').textContent = 'Revisando tu CV…';
   try {
-    if (entrada.files[0].size > 4_000_000) throw new Error('El archivo pesa más de 4 MB. Guárdalo en un tamaño menor.');
-    ultimo = await pedir('/analizar', { body: new FormData(e.target) });
-    mostrar(ultimo, e.target.elements.ia.checked);
+    if (!creado && entrada.files[0].size > 4_000_000) throw new Error('El archivo pesa más de 4 MB. Guárdalo en un tamaño menor.');
+    await prepararVacantes();
+    const datos = new FormData(forma);
+    if (creado) { datos.delete('cv'); datos.set('cv_texto', creado); }
+    if ('obligatoria' in $('#vacantes').dataset && !datos.getAll('vacante_desc').some((d) => d.trim())) throw new Error('Agrega la vacante: pega el enlace, o escribe el título y la descripción.');
+    ultimo = await pedir('/analizar', { body: datos });
+    mostrar(ultimo, forma.elements.ia.checked);
     $('#aviso').textContent = '';
   } catch (error) { $('#aviso').textContent = error.message; }
   boton.disabled = false;
 });
 
-function mostrar(d, pidioIa) {
-  $('#puntaje').textContent = d.puntaje;
-  $('#lectura').textContent = d.puntaje >= 80 ? 'Va muy bien. Solo faltan detalles.' : d.puntaje >= 55 ? 'Buena base. Con unos cambios sube bastante.' : 'Necesita cuidados. Empieza por la lista de abajo.';
-  $('#areas').replaceChildren(...Object.entries(d.areas).map(([nombre, valor]) => {
-    const fila = nodo('label', nombre);
-    const barra = nodo('meter');
-    Object.assign(barra, { min: 0, max: 100, low: 55, high: 80, optimum: 100, value: valor });
-    fila.append(barra, nodo('b', valor));
-    return fila;
-  }));
-  $('#acciones').replaceChildren(...(d.acciones.length ? d.acciones.map((a) => {
-    const li = nodo('li');
-    li.append(nodo('b', a.area), ' ', a.texto);
-    return li;
-  }) : [nodo('li', 'No encontramos fallas en las reglas básicas. Compara tu CV con una vacante para afinarlo.')]));
+// ---------- ¿Soy apto? ----------
+const VALOR = { si: 1, parcial: 0.5, no: 0 };
+const EN_CV = { si: 'Está en tu CV', parcial: 'Tu CV lo dice a medias', no: 'No aparece en tu CV' };
+const RESPUESTAS = [['si', 'Sí'], ['parcial', 'A medias'], ['no', 'No']];
 
+function porcentaje(requisitos, estado) {
+  const peso = (r) => (r.indispensable ? 2 : 1);
+  const total = requisitos.reduce((s, r) => s + peso(r), 0);
+  return Math.round(100 * requisitos.reduce((s, r) => s + peso(r) * VALOR[estado(r)], 0) / total);
+}
+const estadoPersona = (r) => r.respuesta || r.estado;
+
+function veredicto(v) {
+  const pct = porcentaje(v.requisitos, estadoPersona);
+  const faltan = v.requisitos.filter((r) => r.indispensable && estadoPersona(r) === 'no').length;
+  if (pct >= 75 && !faltan) return ['bien', 'Sí eres apto: postúlate', 'Cumples todo lo indispensable, completo o en parte.'];
+  if (pct >= 50) return ['medio', 'Eres apto en parte', faltan ? `Te ${faltan === 1 ? 'falta 1 requisito indispensable' : `faltan ${faltan} requisitos indispensables`}. Postúlate solo si puedes resolverlo pronto.` : 'Cumples varias cosas a medias. Postúlate y explica cómo las resolverías.'];
+  return ['mal', 'Todavía no eres apto', 'Te falta buena parte de lo que piden. Úsala como guía de lo que conviene aprender.'];
+}
+
+function pintarVacante(v, i) {
+  const caja = nodo('article', null, 'vacante');
+  caja.append(nodo('h3', v.titulo));
+  if (!v.requisitos.length) {
+    caja.append(nodo('p', 'No encontramos requisitos en esta descripción. Pega la parte donde dice qué piden.'));
+    return caja;
+  }
+  const resumen = nodo('div', null, 'veredicto');
+  resumen.setAttribute('role', 'status');
+  const lista = nodo('ul', null, 'requisitos');
+  const plan = nodo('div');
+
+  function actualizar() {
+    const pendientes = v.requisitos.filter((r) => r.estado !== 'si' && !r.respuesta).length;
+    const [clase, titulo, detalle] = pendientes
+      ? ['pendiente', pendientes === 1 ? 'Responde 1 pregunta para saber si eres apto' : `Responde ${pendientes} preguntas para saber si eres apto`, 'Que algo no esté en tu CV no significa que no lo tengas.']
+      : veredicto(v);
+    resumen.className = 'veredicto ' + clase;
+    const cifra = (valor, texto) => { const p = nodo('p', null, 'cifra'); p.append(nodo('strong', valor + ' %'), ' ' + texto); return p; };
+    resumen.replaceChildren(nodo('b', titulo), nodo('p', detalle), cifra(porcentaje(v.requisitos, (r) => r.estado), 'demuestra tu CV'));
+    if (!pendientes) resumen.append(cifra(porcentaje(v.requisitos, estadoPersona), 'cumples tú'));
+
+    const bloque = (tituloBloque, filtro) => {
+      const textos = v.requisitos.filter(filtro).map((r) => nodo('li', r.texto));
+      if (!textos.length) return [];
+      const ul = nodo('ul');
+      ul.append(...textos);
+      return [nodo('h4', tituloBloque), ul];
+    };
+    plan.replaceChildren(
+      ...bloque('Lo tienes, pero falta en tu CV: agrégalo', (r) => r.estado !== 'si' && r.respuesta === 'si'),
+      ...bloque('Refuérzalo antes de la entrevista', (r) => r.respuesta === 'parcial'),
+      ...bloque('Te falta', (r) => r.respuesta === 'no'),
+    );
+  }
+
+  v.requisitos.forEach((r, j) => {
+    const li = nodo('li');
+    const texto = nodo('p');
+    texto.append(nodo('b', r.texto), ' ', nodo('span', r.indispensable ? 'Indispensable' : 'Deseable', 'etiqueta'));
+    li.append(texto, nodo('p', EN_CV[r.estado] + (r.evidencia ? `: «${r.evidencia}»` : ''), 'estado ' + r.estado));
+    if (r.estado !== 'si') {
+      const grupo = nodo('fieldset', null, 'respuesta');
+      grupo.append(nodo('legend', '¿Lo cumples?'));
+      RESPUESTAS.forEach(([valor, nombre]) => {
+        const opcion = nodo('label');
+        const radio = nodo('input');
+        Object.assign(radio, { type: 'radio', name: `r${i}-${j}`, value: valor });
+        radio.addEventListener('change', () => { r.respuesta = valor; actualizar(); });
+        opcion.append(radio, nombre);
+        grupo.append(opcion);
+      });
+      li.append(grupo);
+    }
+    lista.append(li);
+  });
+  actualizar();
+  caja.append(resumen, lista, plan);
+  if (v.faltantes.length) caja.append(nodo('p', `Palabras de la vacante que no están en tu CV: ${v.faltantes.join(', ')}. Agrega solo las que sí dominas.`));
+  return caja;
+}
+
+function mostrar(d, pidioIa) {
+  pintarDiagnostico(d, 'No encontramos fallas en las reglas básicas. Compara tu CV con una vacante para afinarlo.');
   $('#ia').hidden = !pidioIa;
   if (pidioIa) {
     const ia = d.ia || { resumen: 'Los consejos con IA no están disponibles por ahora. Tu puntaje no depende de ellos.', roles: [], consejos: [] };
@@ -105,52 +138,17 @@ function mostrar(d, pidioIa) {
     $('#ia-roles').textContent = ia.roles.join(', ');
     $('#ia-consejos').replaceChildren(...ia.consejos.map((c) => nodo('li', c)));
   }
-
   $('#comparacion').hidden = !d.vacantes.length;
-  $('#lista-vacantes').replaceChildren(...d.vacantes.map((v) => {
-    const caja = nodo('article', null, 'vacante');
-    caja.append(nodo('h3', v.titulo), nodo('p', `Tu CV incluye ${v.cobertura} % de las palabras clave. Similitud de texto: ${v.similitud} %.`));
-    if (v.faltantes.length) caja.append(nodo('p', `Faltan: ${v.faltantes.join(', ')}. Agrega solo las que sí dominas.`));
-    return caja;
-  }));
-  $('#documento').hidden = true;
-  $('#aviso-doc').textContent = '';
-  $('#resultados').hidden = false;
-  $('#resultados').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  $('#resultados').focus({ preventScroll: true });
+  $('#lista-vacantes').replaceChildren(...d.vacantes.map(pintarVacante));
+  $('#para-vacante').hidden = d.vacantes.length < 2;
+  $('#vacante-doc').replaceChildren(...d.vacantes.map((v, i) => new Option(v.titulo, i)));
+  mostrarResultados();
 }
 
-// ---------- Documentos ----------
-const botonesDoc = document.querySelectorAll('[data-doc]');
-botonesDoc.forEach((b) => b.addEventListener('click', async () => {
-  const aviso = $('#aviso-doc');
-  const v = ultimo.vacantes[0] || {};
-  botonesDoc.forEach((x) => { x.disabled = true; });
-  aviso.textContent = 'Escribiendo tu documento…';
-  try {
-    const d = await pedir('/generar_documento', json({ tipo: b.dataset.doc, cv_texto: ultimo.texto_cv, titulo: v.titulo, vacante: v.descripcion, codigo: leerCodigo() }));
-    tipoDoc = b.dataset.doc;
-    $('#texto-doc').value = d.contenido;
-    $('#documento').hidden = false;
-    aviso.textContent = 'Listo.';
-  } catch (e) {
-    aviso.textContent = e.message + ' ';
-    if (e.pago) {
-      const a = nodo('a', 'Ver el pase');
-      a.href = '/precios';
-      a.target = '_blank';
-      aviso.append(a);
-    }
-  }
-  botonesDoc.forEach((x) => { x.disabled = false; });
-}));
-$('#copiar').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('#texto-doc').value); $('#aviso-doc').textContent = 'Copiado.'; } catch { $('#texto-doc').select(); }
-});
-$('#descargar').addEventListener('click', () => {
-  const a = nodo('a');
-  a.href = URL.createObjectURL(new Blob([$('#texto-doc').value], { type: 'text/plain;charset=utf-8' }));
-  a.download = { cv: 'cv-mejorado.txt', carta: 'carta-de-presentacion.txt', linkedin: 'acerca-de-linkedin.txt' }[tipoDoc];
-  a.click();
-  URL.revokeObjectURL(a.href);
+activarDocumentos(() => {
+  const v = ultimo.vacantes[$('#vacante-doc').value || 0] || { requisitos: [] };
+  return {
+    cv_texto: ultimo.texto_cv, titulo: v.titulo, vacante: v.descripcion,
+    confirmado: v.requisitos.filter((r) => r.respuesta === 'si').map((r) => r.texto).join('; '),
+  };
 });

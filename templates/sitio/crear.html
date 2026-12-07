@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block titulo %}Crear CV gratis en PDF | MimaTuCV{% endblock %}
-{% block descripcion %}Crea tu CV gratis con plantillas de una columna que los ATS pueden leer. Sin registro: tus datos se quedan en tu navegador.{% endblock %}
+{% block titulo %}Crear CV gratis en PDF y Word | MimaTuCV{% endblock %}
+{% block descripcion %}Crea tu CV gratis con plantillas de una columna que los ATS pueden leer. Sin registro, en PDF o Word.{% endblock %}
 {% block contenido %}
 <section class="bloque taller">
   <form id="datos" autocomplete="on">
     <h1>Crea tu CV</h1>
-    <p>Llena lo que tengas y guárdalo como PDF. Tus datos se quedan en este navegador.</p>
+    <p>Llena lo que tengas. Tu borrador se guarda solo en este navegador. Los botones «con IA» envían lo necesario a Google Gemini, sin tu nombre, correo ni teléfono.</p>
     <fieldset class="opciones"><legend>Plantilla</legend>
       <label><input type="radio" name="plantilla" value="clasica" checked> Clásica</label>
       <label><input type="radio" name="plantilla" value="moderna"> Moderna</label>
@@ -16,15 +16,20 @@
     <label>Teléfono<input name="telefono" type="tel" autocomplete="tel"></label>
     <label>Ciudad<input name="ciudad"></label>
     <label>LinkedIn o portafolio<input name="enlace"></label>
-    <label>Perfil (2 o 3 líneas)<textarea name="perfil" rows="3"></textarea></label>
+    <label>Perfil (2 o 3 líneas)<textarea name="perfil" rows="3"></textarea></label><button type="button" class="texto" id="ia-perfil">Escribir mi perfil con IA</button>
     <div id="experiencia"></div><button type="button" class="texto" data-agregar="experiencia">Agregar experiencia</button>
     <div id="educacion"></div><button type="button" class="texto" data-agregar="educacion">Agregar estudios</button>
-    <label>Habilidades, separadas por comas<textarea name="habilidades" rows="2"></textarea></label>
+    <div id="proyectos"></div><button type="button" class="texto" data-agregar="proyectos">Agregar proyecto, curso o certificación</button>
+    <label>Habilidades, separadas por comas<textarea name="habilidades" rows="2"></textarea></label><button type="button" class="texto" id="ia-habilidades">Sugerir habilidades con IA</button>
+    <div id="sugeridas" hidden><p>Toca solo las que sí tienes:</p><div class="botones"></div></div>
     <label>Idiomas<input name="idiomas" placeholder="Español nativo, inglés B2"></label>
-    <div class="botones"><button type="button" class="boton lleno" id="guardar">Guardar como PDF</button><button type="button" class="texto" id="borrar">Borrar mis datos</button></div>
-    <p class="aviso">En la ventana que se abre, elige «Guardar como PDF».</p>
+    <div class="botones"><button type="button" class="boton lleno" id="guardar">Guardar como PDF</button><button type="button" class="boton" id="word">Descargar en Word</button><button type="button" class="texto" id="borrar">Borrar mis datos</button></div>
+    <p class="aviso" id="aviso" role="status"></p>
+    <p class="aviso">Para el PDF, elige «Guardar como PDF» en la ventana que se abre.</p>
+    <h2>¿Ya lo terminaste?</h2>
+    <div class="botones"><button type="button" class="boton" data-ir="/">Revisar este CV</button><button type="button" class="boton" data-ir="/soy-apto">Compararlo con una vacante</button></div>
   </form>
   <div class="vista"><article id="hoja" class="hoja clasica" aria-label="Vista previa"></article></div>
 </section>
 {% endblock %}
-{% block guiones %}<script src="/static/crear.js" defer></script>{% endblock %}
+{% block guiones %}<script src="/static/comun.js?v={{ version }}" defer></script><script src="/static/crear.js?v={{ version }}" defer></script>{% endblock %}

@@ -2,15 +2,19 @@
 
 PREGUNTAS = [
     ("¿Qué es MimaTuCV?",
-     "Es una herramienta en línea que revisa tu CV, le da un puntaje de 0 a 100 y te dice qué cambiar. También lo compara con vacantes y tiene plantillas para crear uno desde cero."),
+     "Es una herramienta en línea que revisa tu CV, le da un puntaje de 0 a 100 y te dice qué cambiar. También mide si eres apto para una vacante, revisa tu perfil de LinkedIn y te ayuda a crear un CV desde cero."),
     ("¿Qué es un sistema ATS?",
      "Es el programa con el que las empresas reciben, guardan y buscan currículums. Si no puede leer tu archivo, a la persona que recluta le cuesta más encontrarte."),
     ("¿Cómo se calcula el puntaje?",
      "Con reglas fijas en cinco áreas: ATS (25 %), impacto (25 %), claridad (20 %), enfoque (15 %) y legibilidad (15 %). El mismo CV siempre recibe el mismo puntaje. Es una orientación, no una garantía de contratación."),
+    ("¿Cómo sé si soy apto para una vacante?",
+     "Agrega la vacante con su enlace, o con título y descripción. Separamos sus requisitos y buscamos cada uno en tu CV. Si algo no aparece, te preguntamos si lo tienes. Así ves dos resultados: lo que demuestra tu CV y lo que cumples tú."),
+    ("¿Puedo pegar el enlace de mi perfil de LinkedIn?",
+     "No, porque LinkedIn no deja que otros sitios lean perfiles. Descarga tu perfil en PDF desde LinkedIn o pega el texto. Tampoco te pedimos tu contraseña."),
     ("¿Qué archivos acepta?",
      "PDF y DOCX de hasta 4 MB. Si tu CV es una foto o un escaneo, expórtalo primero desde Word o Google Docs."),
     ("¿Guardan mi CV?",
-     "No. El archivo se lee en memoria y se descarta. Si activas los consejos con IA, el texto se envía a Google Gemini sin tu correo ni tu teléfono. Las plantillas se llenan en tu navegador."),
+     "No. El archivo se lee en memoria y se descarta. Si usas la IA, el texto se envía a Google Gemini sin tu correo ni tu teléfono. El borrador de «Crear CV» se guarda solo en tu navegador."),
     ("¿La IA inventa experiencia?",
      "Le pedimos que use solo lo que dice tu CV y que marque los datos que faltan. Aun así puede equivocarse, así que revisa cada documento antes de enviarlo."),
 ]
@@ -36,6 +40,17 @@ GUIAS = {
             ("Cómo escribirlo", ["Di qué hiciste, con qué y para qué. En lugar de «proyecto de inventario», escribe: «Desarrollé en Python un inventario para el laboratorio que registra cada préstamo»."]),
             ("Orden recomendado", ["Nombre y contacto.", "Perfil de 2 o 3 líneas con el puesto que buscas.", "Educación.", "Proyectos y prácticas.", "Habilidades e idiomas con tu nivel real."]),
             ("Qué quitar", ["Deja fuera tu CURP, estado civil, dirección completa y referencias. Compártelos solo cuando una empresa que ya verificaste los necesite."]),
+        ],
+    },
+    "perfil-de-linkedin": {
+        "titulo": "Cómo mejorar tu perfil de LinkedIn para buscar trabajo",
+        "descripcion": "Titular, «Acerca de», experiencia y aptitudes.",
+        "respuesta": "Pon en tu titular el puesto que buscas y tus herramientas, cuenta en «Acerca de» qué haces y qué has logrado, describe tu experiencia con datos reales y agrega las aptitudes que piden las vacantes y que sí tienes.",
+        "secciones": [
+            ("Titular", ["Tienes 220 caracteres. Escribe puesto, especialidad y herramientas: «Técnica en mantenimiento industrial | PLC, neumática y Excel». Evita usarlo para decir que buscas empleo: para eso está «Open to work»."]),
+            ("Acerca de", ["La primera línea dice qué haces.", "Después, uno o dos logros con datos reales.", "Al final, qué buscas y cómo contactarte."]),
+            ("Experiencia y aptitudes", ["Usa los mismos puestos y fechas que en tu CV.", "Empieza cada punto con un verbo.", "Agrega al menos 10 aptitudes que puedas defender en una entrevista."]),
+            ("Cuida tus datos", ["No publiques tu dirección, CURP ni documentos. Si alguien te ofrece empleo y te pide dinero o tu contraseña, es fraude."]),
         ],
     },
 }

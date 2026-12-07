@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block titulo %}{{ guia.titulo }} | MimaTuCV{% endblock %}
 {% block descripcion %}{{ guia.respuesta }}{% endblock %}
-{% block cabeza %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Article", "headline": guia.titulo, "description": guia.respuesta, "inLanguage": "es-MX", "datePublished": actualizado, "dateModified": actualizado, "mainEntityOfPage": sitio ~ request.path, "image": sitio ~ "/static/og.png", "author": {"@type": "Person", "name": "Ivette Pérez", "url": "https://ivetteperezp.github.io"}, "publisher": {"@type": "Organization", "name": "MimaTuCV", "url": sitio}} | tojson }}</script>{% endblock %}
+{% block cabeza %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Article", "headline": guia.titulo, "description": guia.respuesta, "inLanguage": "es-MX", "datePublished": actualizado, "dateModified": actualizado, "mainEntityOfPage": sitio ~ request.path, "image": sitio ~ "/static/og.png", "author": {"@type": "Organization", "name": "MimaTuCV", "url": sitio}, "publisher": {"@type": "Organization", "name": "MimaTuCV", "url": sitio}} | tojson }}</script>{% endblock %}
 {% block contenido %}
 <article class="bloque angosto">
   <h1>{{ guia.titulo }}</h1>
   <p class="entrada">{{ guia.respuesta }}</p>
   {% for titulo, puntos in guia.secciones %}<h2>{{ titulo }}</h2>
   {% if puntos | length == 1 %}<p>{{ puntos[0] }}</p>{% else %}<ul>{% for p in puntos %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}{% endfor %}
-  <p>Por Ivette Pérez. Actualizado el <time datetime="{{ actualizado }}">6 de diciembre de 2026</time>.</p>
-  <div class="botones"><a class="boton lleno" href="/">Revisar mi CV</a><a class="boton" href="/crear-cv">Crear uno nuevo</a></div>
+  <p>Actualizado el <time datetime="{{ actualizado }}">7 de diciembre de 2026</time>.</p>
+  <div class="botones"><a class="boton lleno" href="/">Revisar mi CV</a><a class="boton" href="/crear-cv">Crear uno nuevo</a><a class="boton" href="/linkedin">Revisar mi LinkedIn</a></div>
 </article>
 {% endblock %}

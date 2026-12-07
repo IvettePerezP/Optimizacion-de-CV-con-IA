@@ -1,0 +1,22 @@
+{% set bloque_vacantes %}<div id="comparacion" hidden><h2>¿Qué tan apto eres?</h2>
+  <p>Medimos dos cosas: lo que <b>tu CV demuestra</b> y lo que <b>tú cumples</b>. Responde lo que tu CV no dice y el resultado cambia.</p>
+  <div id="lista-vacantes"></div>
+  <p class="aviso">Es una orientación. Quien decide es la empresa.</p></div>{% endset %}
+<section id="resultados" class="bloque" hidden tabindex="-1" aria-label="Resultados">
+  {% if apto %}{{ bloque_vacantes }}<h2>Cómo está tu CV</h2>{% endif %}
+  <div class="diagnostico">
+    <div class="puntaje"><strong id="puntaje"></strong><span>de 100</span><p id="lectura"></p></div>
+    <div id="areas" class="areas"></div>
+  </div>
+  <h2>Arregla esto primero</h2>
+  <ol id="acciones" class="acciones"></ol>
+  <div id="ia" hidden>
+    <h2>Lo que ve la IA</h2>
+    <p id="ia-resumen"></p>
+    <dl class="datos"><div><dt>Nivel estimado</dt><dd id="ia-nivel"></dd></div><div><dt>Puestos que te quedan</dt><dd id="ia-roles"></dd></div></dl>
+    <ul id="ia-consejos"></ul>
+  </div>
+  {% if not apto %}{{ bloque_vacantes }}{% endif %}
+  {% set documentos = [("cv", "CV mejorado"), ("carta", "Carta de presentación"), ("entrevista", "Preguntas de entrevista"), ("linkedin", "«Acerca de» para LinkedIn")] %}
+  {% include "_documentos.html" %}
+</section>

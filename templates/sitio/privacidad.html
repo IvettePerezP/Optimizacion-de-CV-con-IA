@@ -4,13 +4,13 @@
 {% block contenido %}
 <article class="bloque angosto">
   <h1>Aviso de privacidad</h1>
-  <p>Última actualización: 6 de diciembre de 2026.</p>
+  <p>Última actualización: 7 de diciembre de 2026.</p>
   <h2>Responsable</h2>
-  <p>Ivette Pérez Pérez, en Coatzacoalcos, Veracruz, México, es responsable de los datos personales que se tratan en MimaTuCV. Contacto: {% if contacto %}<a href="mailto:{{ contacto }}">{{ contacto }}</a>{% else %}<a href="https://www.linkedin.com/in/ivetteperez1/">mensaje por LinkedIn</a>{% endif %}.</p>
+  <p>{{ responsable or "MimaTuCV" }} es responsable de los datos personales que se tratan en este sitio.{% if contacto %} Contacto: <a href="mailto:{{ contacto }}">{{ contacto }}</a>.{% endif %}</p>
   <h2>Qué datos usamos y para qué</h2>
   <ul>
-    <li><b>Tu CV y las vacantes que pegas:</b> para calcular el puntaje, compararlos y generar los documentos que pides. Se procesan en memoria y no los guardamos.</li>
-    <li><b>Lo que escribes en «Crear CV»:</b> se guarda solo en tu navegador. Puedes borrarlo desde ahí.</li>
+    <li><b>Tu CV, tu perfil de LinkedIn, las vacantes y tus respuestas sobre los requisitos:</b> para calcular los resultados, compararlos y generar los documentos que pides. Se procesan en memoria y no los guardamos.</li>
+    <li><b>Lo que escribes en «Crear CV»:</b> el borrador se guarda solo en tu navegador y puedes borrarlo desde ahí. Si lo revisas, lo descargas en Word o pides ayuda con IA, el texto pasa por nuestro servidor y no lo guardamos.</li>
     <li><b>Tu dirección IP:</b> para evitar abusos. El servidor también puede registrarla en sus bitácoras técnicas.</li>
     <li><b>Tu pago:</b> lo procesa Mercado Pago. Nosotros consultamos el estado de la orden; no vemos los datos de tu tarjeta.</li>
   </ul>
@@ -18,16 +18,16 @@
   <h2>Quién más interviene</h2>
   <ul>
     <li><b>Vercel</b> aloja el sitio.</li>
-    <li><b>Google Gemini</b> recibe el texto de tu CV, sin correo ni teléfono, solo si activas los consejos con IA o generas un documento. Si lees una vacante por enlace, también recibe su texto. Tu nombre y tu historial sí van en ese texto. Según el plan de la API, Google puede usarlo para mejorar sus productos y personas pueden revisarlo. Lee los <a href="https://ai.google.dev/gemini-api/terms">términos de su API</a>.</li>
+    <li><b>Google Gemini</b> recibe el texto de tu CV o perfil, sin correo ni teléfono, solo si marcas la casilla de IA o usas un botón que genera texto. Si lees una vacante por enlace, también recibe su texto. Tu nombre (si está en el archivo) y tu historial sí van en ese texto. Según el plan de la API, Google puede usarlo para mejorar sus productos y personas pueden revisarlo. Lee los <a href="https://ai.google.dev/gemini-api/terms">términos de su API</a>.</li>
     <li><b>Mercado Pago</b> procesa los pagos.</li>
   </ul>
   <p>Estas empresas pueden tratar los datos fuera de México. No vendemos tus datos ni los usamos para publicidad.</p>
   <h2>Cómo limitar el uso</h2>
-  <p>Si no marcas «Agregar consejos con IA» ni generas documentos, tu CV no se envía a Google. El puntaje funciona igual.</p>
+  <p>Si no marcas la casilla de IA ni generas textos, tu CV y tu perfil no se envían a Google. Los puntajes funcionan igual.</p>
   <h2>Tus derechos</h2>
-  <p>Puedes pedir acceso, rectificación, cancelación u oposición (derechos ARCO), o revocar tu consentimiento, por el medio de contacto de arriba. Di qué derecho quieres ejercer y cómo responderte. Como no guardamos tu CV, normalmente no habrá una copia que borrar.</p>
+  <p>Puedes pedir acceso, rectificación, cancelación u oposición (derechos ARCO), o revocar tu consentimiento{% if contacto %}, por el correo de arriba. Di qué derecho quieres ejercer y cómo responderte{% endif %}. Como no guardamos tu CV, normalmente no habrá una copia que borrar.</p>
   <h2>Almacenamiento en tu navegador</h2>
-  <p>No usamos cookies de publicidad ni de seguimiento. Guardamos en tu navegador el borrador de tu CV y el código de tu pase.</p>
+  <p>No usamos cookies de publicidad ni de seguimiento. Guardamos en tu navegador el borrador de tu CV, el texto que mandas de «Crear CV» a revisión (hasta que cierras la pestaña) y el código de tu pase.</p>
   <h2>Cambios</h2>
   <p>Publicaremos aquí cualquier cambio, con su fecha.</p>
 </article>

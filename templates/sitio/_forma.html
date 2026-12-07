@@ -1,0 +1,24 @@
+<form id="forma" class="herramienta">
+  <label class="soltar" id="soltar">
+    <input type="file" id="cv" name="cv" accept=".pdf,.docx" required>
+    <span class="boton">Elegir mi CV</span>
+    <span id="archivo">o arrástralo aquí. PDF o DOCX, hasta 4 MB.</span>
+  </label>
+  <p id="cv-creado" hidden>Vamos a usar el CV que hiciste en «Crear CV». <button type="button" class="texto" id="otro-cv">Subir otro</button></p>
+  {% if apto %}
+  <h2>La vacante</h2>
+  <p>Pega el enlace, o escribe el título y la descripción.</p>
+  <div id="vacantes" data-obligatoria></div>
+  <button type="button" class="texto" id="otra">Agregar otra vacante</button>
+  {% else %}
+  <details>
+    <summary>Comparar con una vacante (opcional)</summary>
+    <div id="vacantes"></div>
+    <button type="button" class="texto" id="otra">Agregar otra vacante</button>
+  </details>
+  {% endif %}
+  <label class="casilla"><input type="checkbox" name="ia" value="si"><span>{% if apto %}Comparar con IA. Entiende mejor los requisitos, pero envía{% else %}Agregar consejos con IA. Envía{% endif %} el texto de tu CV a Google Gemini, sin tu correo ni teléfono.</span></label>
+  <label class="casilla"><input type="checkbox" required><span>Tengo 18 años o más y acepto los <a href="/terminos">términos</a> y el <a href="/privacidad">aviso de privacidad</a>.</span></label>
+  <button class="boton lleno" id="revisar">{{ "Ver si soy apto" if apto else "Revisar mi CV" }}</button>
+  <p class="aviso" id="aviso" role="status"></p>
+</form>

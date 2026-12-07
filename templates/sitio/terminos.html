@@ -4,19 +4,19 @@
 {% block contenido %}
 <article class="bloque angosto">
   <h1>Términos de uso</h1>
-  <p>Última actualización: 6 de diciembre de 2026.</p>
+  <p>Última actualización: 7 de diciembre de 2026.</p>
   <h2>El servicio</h2>
-  <p>MimaTuCV, operado por Ivette Pérez Pérez, da orientación para mejorar currículums. El puntaje no es el de ninguna empresa ni garantiza entrevistas o empleo.</p>
+  <p>MimaTuCV da orientación para mejorar currículums. El puntaje y el resultado de «¿Soy apto?» son orientación: no son los de ninguna empresa ni garantizan entrevistas o empleo.</p>
   <p>Necesitas tener 18 años o más para usarlo.</p>
   <h2>Tu contenido</h2>
-  <p>Tu CV y los documentos que generes son tuyos. Sube solo tu información o la de alguien que te dio permiso. La IA puede equivocarse: revisa todo antes de enviarlo y no uses datos falsos.</p>
+  <p>Tu CV, tu perfil y los documentos que generes son tuyos. Sube solo tu información o la de alguien que te dio permiso. La IA puede equivocarse: revisa todo antes de enviarlo y no uses datos falsos.</p>
   <h2>Pase de pago</h2>
   <p>{% if pagos_activos %}Cuesta ${{ precio }} MXN, es un pago único y dura al menos {{ dias }} días desde que se aprueba. No se renueva solo.{% else %}Por ahora no hay cobros.{% endif %}</p>
-  <h2>Reembolsos</h2>
-  <p>Si pagaste y la generación de documentos no funcionó, escríbenos dentro de los 30 días siguientes con tu código y te devolvemos el dinero por Mercado Pago. Esto no limita tus derechos como persona consumidora.</p>
+  {% if pagos_activos %}<h2>Reembolsos</h2>
+  <p>Si pagaste y la generación de documentos no funcionó, escríbenos dentro de los 30 días siguientes con tu código y te devolvemos el dinero por Mercado Pago. Esto no limita tus derechos como persona consumidora.</p>{% endif %}
   <h2>Uso permitido</h2>
   <p>No intentes saturar el sitio, saltarte sus límites ni subir archivos dañinos.</p>
-  <h2>Contacto y ley aplicable</h2>
-  <p>{% if contacto %}<a href="mailto:{{ contacto }}">{{ contacto }}</a>{% else %}<a href="https://www.linkedin.com/in/ivetteperez1/">Mensaje por LinkedIn</a>{% endif %}. Aplican las leyes de México.</p>
+  <h2>{% if contacto %}Contacto y ley{% else %}Ley{% endif %} aplicable</h2>
+  <p>{% if contacto %}<a href="mailto:{{ contacto }}">{{ contacto }}</a>. {% endif %}Aplican las leyes de México.</p>
 </article>
 {% endblock %}
