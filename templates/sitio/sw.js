@@ -1,7 +1,7 @@
 // Guarda las herramientas para abrirlas sin internet. Nunca guarda tu CV ni las respuestas del servidor.
 const CACHE = 'mimatucv-{{ version }}';
 const PAGINAS = ['/', '/crear-cv', '/soy-apto', '/linkedin', '/sin-conexion'];
-const ARCHIVOS = ['sitio.css', 'app.js', 'comun.js', 'crear.js', 'inicio.js', 'linkedin.js'].map((a) => `/static/${a}?v={{ version }}`);
+const ARCHIVOS = ['sitio.css', 'app.js', 'menu.js', 'comun.js', 'crear.js', 'inicio.js', 'linkedin.js'].map((a) => `/static/${a}?v={{ version }}`);
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

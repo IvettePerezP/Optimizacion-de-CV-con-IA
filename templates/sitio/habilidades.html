@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Habilidades para tu CV y ejemplos de perfil por oficio | MimaTuCV{% endblock %}
+{% block descripcion %}Habilidades técnicas y ejemplos de perfil profesional para {{ oficios | length }} oficios. Copia las que sí tienes y pégalas en tu CV.{% endblock %}
+{% block contenido %}
+<section class="bloque angosto">
+  <h1>Habilidades y perfiles por oficio</h1>
+  <p class="entrada">Abre tu oficio, marca lo que sí sabes hacer y cópialo. El perfil es un ejemplo: cámbialo con tus datos reales.</p>
+  <label>Buscar oficio o habilidad<input type="search" id="buscar" autocomplete="off"></label>
+  <p class="aviso" id="aviso" role="status"></p>
+  {% for nombre, o in oficios.items() %}<details class="pregunta oficio"><summary>{{ nombre }}</summary>
+    <p>{{ o.perfil }}</p><button type="button" class="boton chico" data-copiar-perfil>Copiar perfil</button>
+    <fieldset><legend>Habilidades</legend>{% for h in o.habilidades %}<label class="casilla"><input type="checkbox" value="{{ h }}"><span>{{ h }}</span></label>{% endfor %}</fieldset>
+    <button type="button" class="boton chico" data-copiar-habilidades>Copiar las marcadas</button>
+  </details>{% endfor %}
+  <p>¿Ya las tienes? <a href="/crear-cv">Crea tu CV</a>.</p>
+</section>
+{% endblock %}
+{% block guiones %}<script src="/static/comun.js?v={{ version }}" defer></script><script src="/static/habilidades.js?v={{ version }}" defer></script>{% endblock %}

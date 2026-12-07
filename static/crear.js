@@ -53,6 +53,9 @@ function agregar(tipo, valores = {}) {
   $('#' + tipo).append(caja);
 }
 
+const ORDEN = [['experiencia', 'Experiencia'], ['educacion', 'Educación'], ['proyectos', 'Proyectos y cursos']];
+const ORDEN_HARVARD = [ORDEN[1], ORDEN[0], ORDEN[2]];
+
 function leer() {
   const d = Object.fromEntries(new FormData(forma));
   for (const tipo of Object.keys(CAMPOS)) {
@@ -71,7 +74,7 @@ function pintar() {
   hoja.append(nodo('p', contacto || 'Tu correo | tu teléfono | tu ciudad', contacto ? 'contacto' : 'contacto vacio'));
   const seccion = (titulo, ...hijos) => hoja.append(nodo('h3', titulo), ...hijos);
   if (d.perfil) seccion('Perfil', nodo('p', d.perfil));
-  for (const [tipo, titulo] of [['experiencia', 'Experiencia'], ['educacion', 'Educación'], ['proyectos', 'Proyectos y cursos']]) {
+  for (const [tipo, titulo] of (d.plantilla === 'harvard' ? ORDEN_HARVARD : ORDEN)) {
     const llenos = d[tipo].filter((x) => x.que || x.donde);
     if (!llenos.length) continue;
     seccion(titulo, ...llenos.map((x) => {

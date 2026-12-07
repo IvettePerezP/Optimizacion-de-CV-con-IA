@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Estadísticas en vivo | MimaTuCV{% endblock %}
+{% block descripcion %}Cuántos CV se han revisado en MimaTuCV, el puntaje promedio y las fallas más comunes, actualizado cada 10 segundos.{% endblock %}
+{% block cabeza %}{% if not con_datos %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+{% block contenido %}
+<section class="bloque" id="estadisticas"{% if con_datos %} data-activas{% endif %}>
+  <h1>Estadísticas en vivo</h1>
+  <p class="entrada">Uso real de MimaTuCV. Solo sumamos totales: no guardamos tu CV ni tu nombre.</p>
+  <p class="aviso" id="aviso" role="status">{% if not con_datos %}Todavía no hay estadísticas.{% endif %}</p>
+  <div id="contenido-estadisticas" hidden>
+    <dl class="numeros"><div><dt>CV revisados</dt><dd data-total="cv"></dd></div><div><dt>Vacantes comparadas</dt><dd data-total="vacantes"></dd></div><div><dt>Perfiles de LinkedIn</dt><dd data-total="linkedin"></dd></div><div><dt>Textos con IA</dt><dd data-total="textos"></dd></div><div><dt>Documentos en Word</dt><dd data-total="word"></dd></div></dl>
+    <h2>Últimos 14 días</h2>
+    <div class="tabla"><table id="dias"><thead><tr><th scope="col">Día</th><th scope="col">Usos</th></tr></thead><tbody></tbody></table></div>
+    <div id="promedios"><h2>Puntaje promedio: <span id="promedio"></span> de 100</h2><div id="areas" class="areas"></div><h2>Lo que más falla</h2><ol id="fallas"></ol></div>
+    <p id="pocos" class="aviso">El promedio y las fallas aparecen después de 10 CV revisados.</p>
+  </div>
+</section>
+{% endblock %}
+{% block guiones %}<script src="/static/comun.js?v={{ version }}" defer></script><script src="/static/estadisticas.js?v={{ version }}" defer></script>{% endblock %}
