@@ -46,6 +46,10 @@ GOOGLE_VERIFICACION = os.getenv("GOOGLE_SITE_VERIFICATION") or ""
 ACTUALIZADO = "2026-12-07"
 VERSION = (os.getenv("VERCEL_GIT_COMMIT_SHA") or ACTUALIZADO)[:10]
 
+# Certificado con el que se suben versiones a Google Play (es público). El de Google va en ANDROID_HUELLAS.
+HUELLA_SUBIDA = ("9F:59:64:D8:53:99:31:5F:4D:67:42:E3:5F:7C:B5:CE:"
+                 "38:CD:0C:A8:D0:A7:86:8A:50:CC:61:28:7A:D5:0E:1A")
+
 api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 cliente_ia = (
@@ -444,6 +448,16 @@ def app_movil():
 @app.get("/sin-conexion")
 def sin_conexion():
     return render_template("sin-conexion.html")
+
+
+@app.get("/.well-known/assetlinks.json")
+def enlace_android():
+    """Le dice a Android que la app y el sitio son de la misma dueña; así la app abre sin barra del navegador."""
+    huellas = [HUELLA_SUBIDA, *re.findall(r"(?:[0-9A-F]{2}:){31}[0-9A-F]{2}", os.getenv("ANDROID_HUELLAS", "").upper())]
+    return jsonify([{
+        "relation": ["delegate_permission/common.handle_all_urls"],
+        "target": {"namespace": "android_app", "package_name": "app.vercel.mimatucv", "sha256_cert_fingerprints": huellas},
+    }])
 
 
 @app.get("/sw.js")
