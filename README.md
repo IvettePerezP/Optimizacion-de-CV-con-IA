@@ -9,9 +9,10 @@ Nació como mi proyecto de titulación de Ingeniería en Mecatrónica en la UTSV
 ## Qué hace
 
 - **Diagnóstico:** puntaje en ATS, claridad, impacto, enfoque y legibilidad, con las mejoras que más lo suben. Usa reglas fijas, así que el mismo CV siempre recibe el mismo puntaje.
-- **Comparación con vacantes:** similitud de coseno y palabras clave que faltan, hasta en 5 vacantes.
-- **IA opcional (Gemini):** nivel, puestos sugeridos, consejos, CV mejorado, carta de presentación y «Acerca de» para LinkedIn.
-- **Creador de CV:** tres plantillas de una columna que se guardan como PDF. Los datos se quedan en el navegador.
+- **¿Soy apto?:** lee la vacante por enlace o texto, separa sus requisitos y muestra qué demuestra el CV, qué cumple la persona y qué le falta. Hasta 5 vacantes.
+- **LinkedIn:** puntaje del perfil con el PDF que exporta LinkedIn o con texto pegado. No visita linkedin.com.
+- **IA opcional (Gemini):** nivel, puestos sugeridos, consejos, CV mejorado, carta, preguntas de entrevista, titulares y «Acerca de» para LinkedIn.
+- **Creador de CV:** tres plantillas de una columna que se guardan como PDF o Word. El borrador se queda en el navegador.
 - **Pase de pago opcional:** Checkout Pro de Mercado Pago, sin base de datos.
 
 ## Instalación
@@ -32,6 +33,8 @@ Abre http://localhost:5000. Las variables están explicadas en `.env.example`. S
 
 - `Herramientas_Extra/api/app.py`: rutas, lectura de archivos e IA
 - `Herramientas_Extra/api/diagnostico.py`: reglas del puntaje
+- `Herramientas_Extra/api/aptitud.py`: requisitos de la vacante contra el CV
+- `Herramientas_Extra/api/linkedin.py`: revisión del perfil de LinkedIn
 - `Herramientas_Extra/api/pagos.py`: Mercado Pago
 - `Herramientas_Extra/api/contenido.py`: preguntas frecuentes y guías
 - `templates/sitio/` y `static/`: interfaz

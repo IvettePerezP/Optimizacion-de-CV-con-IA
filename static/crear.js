@@ -1,17 +1,30 @@
-const $ = (s) => document.querySelector(s);
 const forma = $('#datos');
 const hoja = $('#hoja');
 const CLAVE = 'mimatucv-borrador';
 const CAMPOS = {
   experiencia: ['Experiencia', [['que', 'Puesto'], ['donde', 'Empresa'], ['cuando', 'Fechas', 'Ene 2024 – actualidad'], ['detalle', 'Qué hiciste y qué lograste (un punto por línea)']]],
   educacion: ['Estudios', [['que', 'Carrera o curso'], ['donde', 'Escuela'], ['cuando', 'Fechas', '2021 – 2024']]],
+  proyectos: ['Proyecto, curso o certificación', [['que', 'Nombre'], ['donde', 'Escuela, empresa o enlace'], ['cuando', 'Fecha', '2026'], ['detalle', 'Qué hiciste o aprendiste (un punto por línea)']]],
 };
-const nodo = (etiqueta, texto, clase) => {
-  const n = document.createElement(etiqueta);
-  if (texto) n.textContent = texto;
-  if (clase) n.className = clase;
-  return n;
-};
+
+// Cambia el texto de un campo con IA y deja volver al original.
+async function conIa(boton, campo, datos) {
+  const aviso = boton.nextElementSibling;
+  boton.disabled = true;
+  aviso.textContent = 'Escribiendo…';
+  try {
+    const antes = campo.value;
+    campo.value = await escribir(datos);
+    pintar();
+    aviso.textContent = 'Listo. Revisa que todo sea verdad. ';
+    const volver = nodo('button', 'Volver a mi texto', 'texto');
+    volver.type = 'button';
+    volver.onclick = () => { campo.value = antes; aviso.textContent = ''; pintar(); };
+    aviso.append(volver);
+  } catch (e) { avisarError(aviso, e); }
+  boton.disabled = false;
+}
+const nuevoAviso = () => { const p = nodo('p', null, 'aviso'); p.setAttribute('role', 'status'); return p; };
 
 function agregar(tipo, valores = {}) {
   const [titulo, campos] = CAMPOS[tipo];
@@ -26,6 +39,12 @@ function agregar(tipo, valores = {}) {
     campo.value = valores[clave] || '';
     etiqueta.append(campo);
     caja.append(etiqueta);
+    if (clave === 'detalle') {
+      const mejorar = nodo('button', 'Mejorar redacción con IA', 'texto');
+      mejorar.type = 'button';
+      mejorar.onclick = () => conIa(mejorar, campo, { tipo: 'puntos', cv_texto: campo.value, titulo: caja.querySelector('[data-campo=que]').value });
+      caja.append(mejorar, nuevoAviso());
+    }
   });
   const quitar = nodo('button', 'Quitar', 'texto');
   quitar.type = 'button';
@@ -48,10 +67,11 @@ function pintar() {
   hoja.className = 'hoja ' + d.plantilla;
   hoja.replaceChildren(nodo('h2', d.nombre || 'Tu nombre'));
   if (d.puesto) hoja.append(nodo('p', d.puesto, 'puesto'));
-  hoja.append(nodo('p', [d.correo, d.telefono, d.ciudad, d.enlace].filter(Boolean).join(' | ') || 'Tu correo | tu teléfono | tu ciudad', 'contacto'));
+  const contacto = [d.correo, d.telefono, d.ciudad, d.enlace].filter(Boolean).join(' | ');
+  hoja.append(nodo('p', contacto || 'Tu correo | tu teléfono | tu ciudad', contacto ? 'contacto' : 'contacto vacio'));
   const seccion = (titulo, ...hijos) => hoja.append(nodo('h3', titulo), ...hijos);
   if (d.perfil) seccion('Perfil', nodo('p', d.perfil));
-  for (const [tipo, titulo] of [['experiencia', 'Experiencia'], ['educacion', 'Educación']]) {
+  for (const [tipo, titulo] of [['experiencia', 'Experiencia'], ['educacion', 'Educación'], ['proyectos', 'Proyectos y cursos']]) {
     const llenos = d[tipo].filter((x) => x.que || x.donde);
     if (!llenos.length) continue;
     seccion(titulo, ...llenos.map((x) => {
@@ -70,7 +90,7 @@ function pintar() {
 let guardado = {};
 try { guardado = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch { /* borrador dañado */ }
 for (const [k, v] of Object.entries(guardado)) if (typeof v === 'string' && forma.elements[k]) forma.elements[k].value = v;
-for (const tipo of Object.keys(CAMPOS)) (guardado[tipo]?.length ? guardado[tipo] : [{}]).forEach((v) => agregar(tipo, v));
+for (const tipo of Object.keys(CAMPOS)) (guardado[tipo]?.length ? guardado[tipo] : tipo === 'proyectos' ? [] : [{}]).forEach((v) => agregar(tipo, v));
 forma.addEventListener('input', pintar);
 forma.addEventListener('submit', (e) => e.preventDefault());
 document.querySelectorAll('[data-agregar]').forEach((b) => b.addEventListener('click', () => agregar(b.dataset.agregar)));
@@ -82,9 +102,60 @@ $('#guardar').addEventListener('click', () => {
 });
 $('#borrar').addEventListener('click', () => {
   if (!confirm('¿Borrar todo lo que escribiste?')) return;
-  try { localStorage.removeItem(CLAVE); } catch { /* sin almacenamiento */ }
+  try { localStorage.removeItem(CLAVE); sessionStorage.removeItem('mimatucv-texto'); } catch { /* sin almacenamiento */ }
   forma.reset();
-  for (const tipo of Object.keys(CAMPOS)) { $('#' + tipo).replaceChildren(); agregar(tipo); }
+  for (const tipo of Object.keys(CAMPOS)) { $('#' + tipo).replaceChildren(); if (tipo !== 'proyectos') agregar(tipo); }
   pintar();
 });
 pintar();
+
+// ---------- Word, IA y revisión ----------
+const ESTILOS = { H2: 'titulo', H3: 'seccion', H4: 'subtitulo', LI: 'punto' };
+const lineasCv = () => [...hoja.querySelectorAll('h2,h3,h4,p:not(.vacio),li')].map((n) => [ESTILOS[n.tagName] || 'texto', n.textContent]);
+// Sin nombre ni contacto: es lo único que se manda a la IA desde aquí.
+const sinContacto = () => [...hoja.querySelectorAll('h3,h4,p:not(.contacto),li')].map((n) => n.textContent).join('\n');
+const tieneNombre = () => {
+  if (forma.elements.nombre.value.trim()) return true;
+  $('#aviso').textContent = 'Escribe al menos tu nombre.';
+  forma.elements.nombre.focus();
+  return false;
+};
+
+$('#word').addEventListener('click', () => {
+  if (!tieneNombre()) return;
+  $('#aviso').textContent = '';
+  bajarWord(lineasCv(), 'CV ' + forma.elements.nombre.value.trim()).catch((e) => { $('#aviso').textContent = e.message; });
+});
+document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => {
+  if (!tieneNombre()) return;
+  try { sessionStorage.setItem('mimatucv-texto', lineasCv().map(([e, t]) => (e === 'punto' ? '• ' : '') + t).join('\n')); } catch { /* sin almacenamiento */ }
+  location.href = b.dataset.ir;
+}));
+
+$('#ia-perfil').after(nuevoAviso());
+$('#ia-perfil').addEventListener('click', (e) => conIa(e.target, forma.elements.perfil, { tipo: 'perfil', cv_texto: sinContacto(), titulo: forma.elements.puesto.value }));
+$('#ia-habilidades').after(nuevoAviso());
+$('#ia-habilidades').addEventListener('click', async (e) => {
+  const aviso = e.target.nextElementSibling;
+  const puesto = forma.elements.puesto.value.trim();
+  if (!puesto) { aviso.textContent = 'Primero escribe el puesto que buscas.'; forma.elements.puesto.focus(); return; }
+  e.target.disabled = true;
+  aviso.textContent = 'Buscando ideas…';
+  try {
+    const lista = (await escribir({ tipo: 'habilidades', cv_texto: puesto, titulo: puesto })).split(/[,\n]/).map((h) => h.replace(/^[\s•*\d.)-]+|[\s.]+$/g, '')).filter(Boolean).slice(0, 14);
+    $('#sugeridas .botones').replaceChildren(...lista.map((h) => {
+      const b = nodo('button', h, 'boton chico');
+      b.type = 'button';
+      b.onclick = () => {
+        const campo = forma.elements.habilidades;
+        campo.value = [campo.value.trim().replace(/,$/, ''), h].filter(Boolean).join(', ');
+        b.remove();
+        pintar();
+      };
+      return b;
+    }));
+    $('#sugeridas').hidden = false;
+    aviso.textContent = '';
+  } catch (error) { avisarError(aviso, error); }
+  e.target.disabled = false;
+});

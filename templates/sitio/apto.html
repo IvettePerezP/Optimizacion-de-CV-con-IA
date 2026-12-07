@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% set apto = true %}
+{% block titulo %}¿Soy apto para esta vacante? Compara tu CV | MimaTuCV{% endblock %}
+{% block descripcion %}Pega el enlace o la descripción de una vacante y mira, requisito por requisito, qué demuestra tu CV, qué cumples tú y qué te falta.{% endblock %}
+{% block contenido %}
+<section class="heroe arriba">
+  <div>
+    <h1>¿Eres apto para esa vacante?</h1>
+    <p class="entrada">Sube tu CV y agrega la vacante. Revisamos cada requisito y te decimos si conviene postularte, qué agregar a tu CV y qué te falta aprender.</p>
+    <p>¿Todavía no tienes CV? <a href="/crear-cv">Créalo aquí</a>.</p>
+  </div>
+  {% include "_forma.html" %}
+</section>
+{% include "_resultados.html" %}
+{% endblock %}
+{% block guiones %}<script src="/static/comun.js?v={{ version }}" defer></script><script src="/static/inicio.js?v={{ version }}" defer></script>{% endblock %}

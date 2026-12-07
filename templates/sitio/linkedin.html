@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Revisa tu perfil de LinkedIn gratis | MimaTuCV{% endblock %}
+{% block descripcion %}Sube el PDF de tu perfil de LinkedIn o pega el texto. Recibe un puntaje de 0 a 100 y mejoras para tu titular, «Acerca de», experiencia y aptitudes.{% endblock %}
+{% block contenido %}
+<section class="heroe arriba">
+  <div>
+    <h1>Revisa tu perfil de LinkedIn</h1>
+    <p class="entrada">Te damos un puntaje de 0 a 100 y te decimos qué cambiar para el puesto que buscas.</p>
+    <h2>Cómo descargar tu PDF</h2>
+    <ol><li>En una computadora, abre tu perfil de LinkedIn.</li><li>Haz clic en «Recursos» o «Más», debajo de tu nombre.</li><li>Elige «Guardar en PDF» y súbelo aquí.</li></ol>
+    <p>LinkedIn no deja que otros sitios lean tu perfil con el enlace. Si estás en el celular, copia y pega el texto.</p>
+  </div>
+  <form id="forma-linkedin" class="herramienta">
+    <label class="soltar" id="soltar">
+      <input type="file" id="perfil" accept=".pdf">
+      <span class="boton">Elegir mi PDF de LinkedIn</span>
+      <span id="archivo">o llena los campos de abajo.</span>
+    </label>
+    <p class="aviso" id="aviso-pdf" role="status"></p>
+    <label>Titular<textarea name="titular" rows="2" maxlength="220"></textarea></label>
+    <label>Acerca de<textarea name="acerca" rows="4" maxlength="2600"></textarea></label>
+    <label>Experiencia<textarea name="experiencia" rows="4" maxlength="6000"></textarea></label>
+    <label>Aptitudes, separadas por comas<textarea name="aptitudes" rows="2" maxlength="1500"></textarea></label>
+    <p class="aviso">El PDF solo trae tus 3 aptitudes principales. Agrega las demás.</p>
+    <label>Puesto que buscas<input name="puesto" maxlength="200"></label>
+    <details><summary>Comparar con una vacante (opcional)</summary><div id="vacantes"></div></details>
+    <fieldset><legend>Marca lo que ya tiene tu perfil</legend>
+      <label class="casilla"><input type="checkbox" name="extras" value="foto"><span>Foto donde se ve bien tu cara</span></label>
+      <label class="casilla"><input type="checkbox" name="extras" value="portada"><span>Portada propia</span></label>
+      <label class="casilla"><input type="checkbox" name="extras" value="ubicacion"><span>Ciudad</span></label>
+      <label class="casilla"><input type="checkbox" name="extras" value="url"><span>Dirección personalizada, sin números al final</span></label>
+      <label class="casilla"><input type="checkbox" name="extras" value="recomendaciones"><span>Al menos una recomendación</span></label>
+    </fieldset>
+    <label class="casilla"><input type="checkbox" required><span>Tengo 18 años o más y acepto los <a href="/terminos">términos</a> y el <a href="/privacidad">aviso de privacidad</a>.</span></label>
+    <button class="boton lleno" id="revisar">Revisar mi perfil</button>
+    <p class="aviso" id="aviso" role="status"></p>
+  </form>
+</section>
+<section id="resultados" class="bloque" hidden tabindex="-1" aria-label="Resultados">
+  <div class="diagnostico">
+    <div class="puntaje"><strong id="puntaje"></strong><span>de 100</span><p id="lectura"></p></div>
+    <div id="areas" class="areas anchas"></div>
+  </div>
+  <h2>Arregla esto primero</h2>
+  <ol id="acciones" class="acciones"></ol>
+  <div id="comparacion" hidden><h2>Tu perfil frente a la vacante</h2><p id="palabras"></p></div>
+  {% set documentos = [("titular", "3 titulares"), ("linkedin", "«Acerca de» nuevo")] %}
+  {% include "_documentos.html" %}
+</section>
+{% endblock %}
+{% block guiones %}<script src="/static/comun.js?v={{ version }}" defer></script><script src="/static/linkedin.js?v={{ version }}" defer></script>{% endblock %}

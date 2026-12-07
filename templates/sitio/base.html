@@ -18,21 +18,21 @@
 {% if google_verificacion %}<meta name="google-site-verification" content="{{ google_verificacion }}">{% endif %}
 <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/static/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/sitio.css">
+<link rel="stylesheet" href="/static/sitio.css?v={{ version }}">
 {% block cabeza %}{% endblock %}
 </head>
 <body>
 <a class="saltar" href="#contenido">Ir al contenido</a>
 <header class="barra">
   <a class="marca" href="/"><img src="/static/logo.svg" alt="" width="36" height="36">MimaTuCV</a>
-  <nav aria-label="Principal"><a href="/">Revisar CV</a><a href="/crear-cv">Crear CV</a><a href="/precios">Precios</a></nav>
+  <nav aria-label="Principal"><a href="/crear-cv">Crear CV</a><a href="/">Revisar CV</a><a href="/soy-apto">¿Soy apto?</a><a href="/linkedin">LinkedIn</a>{% if pagos_activos %}<a href="/precios">Precios</a>{% endif %}</nav>
 </header>
 <main id="contenido">{% block contenido %}{% endblock %}</main>
 <footer class="pie">
+  <div><b>Herramientas</b><a href="/crear-cv">Crear CV</a><a href="/">Revisar CV</a><a href="/soy-apto">¿Soy apto para la vacante?</a><a href="/linkedin">Revisar LinkedIn</a><a href="/precios">Precios</a></div>
   <div><b>Guías</b>{% for s, g in guias.items() %}<a href="/guias/{{ s }}">{{ g.titulo }}</a>{% endfor %}</div>
   <div><b>Legal</b><a href="/privacidad">Aviso de privacidad</a><a href="/terminos">Términos de uso</a></div>
-  <div><b>Quién lo hace</b><a href="https://ivetteperezp.github.io" rel="author">Ivette Pérez</a><a href="https://github.com/IvettePerezP/Optimizacion-de-CV-con-IA">Código en GitHub</a></div>
-  <p>© {{ anio }} MimaTuCV. Hecho en Coatzacoalcos, Veracruz. Nació como proyecto de titulación de Ingeniería en Mecatrónica.</p>
+  <p>© {{ anio }} MimaTuCV.</p>
 </footer>
 {% block guiones %}{% endblock %}
 </body>

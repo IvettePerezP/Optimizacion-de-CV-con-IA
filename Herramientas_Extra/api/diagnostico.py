@@ -13,7 +13,9 @@ STOPWORDS = set(
     "cual cuales hasta segun contra durante mediante ademas tener tiene tienen tengas hacer hace "
     "debe deben sera seran somos eres estar estan haber sido puede pueden buscamos buscando "
     "ofrecemos empresa puesto vacante trabajo trabajar empleo requisitos requerimos indispensable "
-    "deseable minimo favor interesados enviar postularse "
+    "deseable minimo favor interesados enviar postularse anos manejo afin afines funciones actividades "
+    "responsabilidades nivel avanzado intermedio basico experiencia conocimiento conocimientos sueldo "
+    "salario prestaciones horario beneficios "
     "with this that from your will have their about work team role".split()
 )
 VERBOS = re.compile(
@@ -54,6 +56,11 @@ def tokenizar(texto):
     return [(n, p) for n, p in pares if (len(n) >= 4 or n in cortas) and n not in STOPWORDS]
 
 
+def raiz(palabra):
+    """Junta plurales y géneros: técnico, técnica y técnicos cuentan como la misma palabra."""
+    return palabra.rstrip("s")[:-1][:7] if len(palabra) > 5 else palabra
+
+
 def comparar(texto_cv, texto_vacante):
     """Similitud de coseno, cobertura de palabras clave y lista de las que faltan."""
     cv = Counter(n for n, _ in tokenizar(texto_cv))
@@ -65,7 +72,8 @@ def comparar(texto_cv, texto_vacante):
     norma = math.sqrt(sum(v * v for v in cv.values())) * math.sqrt(sum(v * v for v in vacante.values()))
     original = dict(reversed(pares))
     clave = [t for t, _ in vacante.most_common(25)]
-    faltantes = [original[t] for t in clave if t not in cv]
+    raices = {raiz(t) for t in cv}
+    faltantes = [original[t] for t in clave if raiz(t) not in raices]
     return {
         "similitud": round(100 * producto / norma),
         "cobertura": round(100 * (len(clave) - len(faltantes)) / len(clave)),
