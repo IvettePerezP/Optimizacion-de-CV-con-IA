@@ -1,8 +1,9 @@
 name: App de Android
 on:
   workflow_dispatch:
-  push:
-    branches: [google-play]
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths: [android/**, .github/workflows/android.yml]
 concurrency: { group: android, cancel-in-progress: true }
 permissions:
   contents: write
