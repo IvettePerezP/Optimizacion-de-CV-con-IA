@@ -6,13 +6,18 @@ import socket
 import sys
 import time
 import zipfile
+import zlib
 from collections import defaultdict, deque
 from datetime import date
-from urllib.parse import urljoin, urlparse
-from xml.etree import ElementTree
+from urllib.parse import urljoin, urlsplit
+from xml.etree.ElementTree import ParseError
 
+import certifi
 import requests
+import urllib3
 from bs4 import BeautifulSoup
+from defusedxml import DefusedXmlException
+from defusedxml.ElementTree import fromstring as leer_xml
 from dotenv import load_dotenv
 from flask import Flask, Response, abort, jsonify, render_template, request
 from google import genai
@@ -82,37 +87,71 @@ def limitar():
         return jsonify({"error": "Hiciste muchas solicitudes seguidas. Espera 10 minutos."}), 429
 
 
+@app.after_request
+def cabeceras_seguras(respuesta):
+    respuesta.headers.setdefault("Content-Security-Policy", (
+        "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; "
+        "form-action 'self'; frame-ancestors 'none'"
+    ))
+    respuesta.headers.setdefault("X-Content-Type-Options", "nosniff")
+    respuesta.headers.setdefault("X-Frame-Options", "DENY")
+    respuesta.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if request.method == "POST":
+        respuesta.headers["Cache-Control"] = "no-store"  # traen el texto del CV
+    return respuesta
+
+
 # ---------- Lectura de archivos y vacantes ----------
 
-def es_url_publica(url):
-    """Solo acepta http(s) hacia direcciones públicas, nunca hacia la red interna del servidor."""
-    partes = urlparse(url)
-    if partes.scheme not in ("http", "https") or not partes.hostname:
-        return False
+def ip_publica(host, puerto):
+    """Devuelve una IP pública del sitio, o None si apunta a una red interna."""
     try:
-        puerto = partes.port or (443 if partes.scheme == "https" else 80)
-        direcciones = socket.getaddrinfo(partes.hostname, puerto, type=socket.SOCK_STREAM)
-        return bool(direcciones) and all(
-            ipaddress.ip_address(d[4][0].split("%")[0]).is_global for d in direcciones
-        )
+        ips = [d[4][0].split("%")[0] for d in socket.getaddrinfo(host, puerto, type=socket.SOCK_STREAM)]
+        return ips[0] if ips and all(ipaddress.ip_address(ip).is_global for ip in ips) else None
     except (OSError, ValueError):
-        return False
+        return None
 
 
 def descargar_html(url):
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    """Descarga una página conectándose a la misma IP que se revisó.
+
+    Así el dominio no puede cambiar a una dirección interna entre la revisión y la descarga.
+    """
+    limite = time.monotonic() + 15
     for _ in range(MAX_REDIRECCIONES):
-        if not es_url_publica(url):
+        partes = urlsplit(url)
+        seguro = partes.scheme == "https"
+        puerto = partes.port or (443 if seguro else 80)
+        if partes.scheme not in ("http", "https") or not partes.hostname or puerto not in (80, 443):
             return None
-        with requests.get(url, headers=headers, timeout=10, stream=True, allow_redirects=False) as r:
-            if r.is_redirect:
-                url = urljoin(url, r.headers["Location"])
+        host = partes.hostname.encode("idna").decode()
+        ip = ip_publica(host, puerto)
+        if not ip:
+            return None
+        opciones = {"timeout": urllib3.Timeout(connect=5, read=8), "retries": False}
+        if seguro:
+            pool = urllib3.HTTPSConnectionPool(
+                ip, puerto, server_hostname=host, assert_hostname=host,
+                cert_reqs="CERT_REQUIRED", ca_certs=certifi.where(), **opciones,
+            )
+        else:
+            pool = urllib3.HTTPConnectionPool(ip, puerto, **opciones)
+        with pool:
+            r = pool.request(
+                "GET", requests.utils.requote_uri((partes.path or "/") + (f"?{partes.query}" if partes.query else "")),
+                headers={"Host": host, "User-Agent": "Mozilla/5.0 (compatible; MimaTuCV)", "Accept": "text/html"},
+                redirect=False, preload_content=False,
+            )
+            destino = r.get_redirect_location()
+            if destino:
+                url = urljoin(url, destino)
                 continue
-            r.raise_for_status()
+            if r.status != 200:
+                return None
             contenido = b""
-            for bloque in r.iter_content(65536):
+            for bloque in r.stream(65536):
                 contenido += bloque
-                if len(contenido) >= MAX_BYTES_URL:
+                if len(contenido) >= MAX_BYTES_URL or time.monotonic() > limite:
                     break
             return contenido
     return None
@@ -143,11 +182,9 @@ def leer_docx(archivo):
         if info.file_size > 8_000_000:
             raise ArchivoInvalido("El documento es demasiado grande.")
         xml = z.read(info)
-    if b"<!DOCTYPE" in xml[:2000]:
-        raise ArchivoInvalido("No se pudo leer el documento.")
     w = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
     lineas = []
-    for parrafo in ElementTree.fromstring(xml).iter(f"{w}p"):
+    for parrafo in leer_xml(xml, forbid_dtd=True).iter(f"{w}p"):
         texto = "".join(
             (n.text or "") if n.tag == f"{w}t" else " " if n.tag in (f"{w}tab", f"{w}br") else ""
             for n in parrafo.iter()
@@ -167,7 +204,8 @@ def leer_cv(archivo):
             texto = leer_docx(archivo.stream)
         else:
             raise ArchivoInvalido("Sube tu CV en PDF o DOCX.")
-    except (PyPdfError, DependencyError, zipfile.BadZipFile, KeyError, ElementTree.ParseError) as error:
+    except (PyPdfError, DependencyError, DefusedXmlException, ParseError,
+            zipfile.BadZipFile, zlib.error, KeyError, NotImplementedError, RuntimeError) as error:
         raise ArchivoInvalido("No se pudo leer el archivo. Revisa que no esté dañado ni tenga contraseña.") from error
     return texto[:MAX_TEXTO_CV]
 
