@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' version '8.9.1' }
+
+android {
+    namespace 'app.vercel.mimatucv'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'app.vercel.mimatucv' // no se puede cambiar después de publicar
+        minSdk 23
+        targetSdk 36
+        versionCode 1 // súbelo en cada versión que mandes a Google Play
+        versionName '1.0'
+    }
+    buildTypes { release { minifyEnabled true; shrinkResources true } }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2' }

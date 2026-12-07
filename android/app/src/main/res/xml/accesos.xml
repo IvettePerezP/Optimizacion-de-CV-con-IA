@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="crear" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/crear">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.vercel.mimatucv"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://mimatucv.vercel.app/crear-cv" />
+    </shortcut>
+    <shortcut android:shortcutId="apto" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/apto">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.vercel.mimatucv"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://mimatucv.vercel.app/soy-apto" />
+    </shortcut>
+    <shortcut android:shortcutId="linkedin" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/linkedin">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.vercel.mimatucv"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://mimatucv.vercel.app/linkedin" />
+    </shortcut>
+</shortcuts>
