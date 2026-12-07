@@ -5,7 +5,7 @@ android {
     compileSdk 36
     defaultConfig {
         applicationId 'app.vercel.mimatucv' // no se puede cambiar después de publicar
-        minSdk 23
+        minSdk 24
         targetSdk 36
         versionCode 1 // súbelo en cada versión que mandes a Google Play
         versionName '1.0'
