@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [google-play]
+concurrency: { group: android, cancel-in-progress: true }
 permissions:
   contents: write
 jobs:
