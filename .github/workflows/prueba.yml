@@ -1,7 +1,0 @@
-name: Prueba
-on: pull_request
-jobs:
-  hola:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo hola
