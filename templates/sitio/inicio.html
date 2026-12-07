@@ -28,15 +28,16 @@
 <section class="bloque">
   <h2>Qué puedes hacer aquí</h2>
   <div class="tabla"><table>
-    <tr><th scope="row"><a href="/crear-cv">Crear tu CV</a></th><td>Tres plantillas de una columna, ayuda con IA para redactar y descarga en PDF o Word.</td></tr>
+    <tr><th scope="row"><a href="/crear-cv">Crear tu CV</a></th><td>Plantillas de una columna, ayuda con IA para redactar y descarga en PDF o Word.</td></tr>
     <tr><th scope="row"><a href="#forma">Revisar tu CV</a></th><td>Puntaje en cinco áreas y los cambios que más lo suben.</td></tr>
     <tr><th scope="row"><a href="/soy-apto">Saber si eres apto</a></th><td>Agrega la vacante con su enlace o con título y descripción. Ves qué cumples tú, qué demuestra tu CV y qué te falta.</td></tr>
     <tr><th scope="row"><a href="/linkedin">Revisar tu LinkedIn</a></th><td>Puntaje de tu titular, «Acerca de», experiencia y aptitudes.</td></tr>
+    <tr><th scope="row"><a href="/guias">Aprender con las guías</a></th><td>Entrevista, carta, vacantes falsas y más. También hay <a href="/documentos">documentos laborales</a>.</td></tr>
     <tr><th scope="row"><a href="#forma">Preparar tu postulación</a></th><td>CV mejorado, carta de presentación y preguntas probables de entrevista.</td></tr>
   </table></div>
 </section>
 
-<section class="bloque">
+<section class="bloque" id="preguntas">
   <h2>Preguntas frecuentes</h2>
   {% for p, r in preguntas %}<details class="pregunta"><summary>{{ p }}</summary><p>{{ r }}</p></details>{% endfor %}
 </section>

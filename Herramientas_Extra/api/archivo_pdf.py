@@ -1,4 +1,4 @@
-"""PDF del CV para el celular, con las mismas tres plantillas de «Crear CV»."""
+"""PDF del CV para el celular, con las mismas plantillas de «Crear CV»."""
 import io
 import unicodedata
 from xml.sax.saxutils import escape
@@ -12,6 +12,7 @@ from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate
 PLANTILLAS = {
     "clasica": ("Times-Roman", "Times-Bold", 11, 20, "#111111", TA_CENTER),
     "moderna": ("Helvetica", "Helvetica-Bold", 10.5, 23, "#176b45", TA_LEFT),
+    "harvard": ("Times-Roman", "Times-Bold", 11, 20, "#111111", TA_CENTER),
     "compacta": ("Helvetica", "Helvetica-Bold", 9.5, 16, "#111111", TA_LEFT),
 }
 SIN_ACENTO = {"Ł": "L", "ł": "l", "Đ": "D", "đ": "d", "ı": "i"}
@@ -41,7 +42,7 @@ def crear_pdf(lineas, plantilla):
         "titulo": ParagraphStyle("titulo", base, fontName=negrita, fontSize=grande, leading=grande * 1.2, textColor=color, alignment=lado),
         "puesto": ParagraphStyle("puesto", base, alignment=lado),
         "contacto": ParagraphStyle("contacto", base, alignment=lado),
-        "seccion": ParagraphStyle("seccion", base, fontName=negrita, fontSize=cuerpo + 1.5, leading=cuerpo * 1.4,
+        "seccion": ParagraphStyle("seccion", base, alignment=TA_CENTER if plantilla == "harvard" else TA_LEFT, fontName=negrita, fontSize=cuerpo + 1.5, leading=cuerpo * 1.4,
                                   textColor=color, spaceBefore=cuerpo * 0.9, spaceAfter=1, keepWithNext=1),
         "subtitulo": ParagraphStyle("subtitulo", base, fontName=negrita, spaceBefore=4, spaceAfter=0, keepWithNext=1),
         "fechas": ParagraphStyle("fechas", base, textColor="#444444"),

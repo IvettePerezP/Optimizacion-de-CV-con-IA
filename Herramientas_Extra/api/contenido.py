@@ -1,4 +1,5 @@
 """Textos del sitio: preguntas frecuentes y guías."""
+import guias
 
 PREGUNTAS = [
     ("¿Qué es MimaTuCV?",
@@ -22,8 +23,14 @@ PREGUNTAS = [
 ]
 
 GUIAS = {
+    "entrevista-de-trabajo": guias.ENTREVISTA,
+    "hacer-un-cv": guias.HACER_CV,
+    "carta-de-presentacion": guias.CARTA,
+    "leer-una-vacante": guias.VACANTE,
+    "perfil-de-linkedin": guias.LINKEDIN,
     "cv-para-ats": {
         "titulo": "Cómo hacer un CV que los ATS puedan leer",
+        "corto": "CV para ATS",
         "descripcion": "Formato, secciones y palabras clave, sin trucos.",
         "respuesta": "Usa una sola columna, títulos comunes como «Experiencia» y «Educación», texto que se pueda seleccionar y las palabras de la vacante que de verdad describen lo que sabes hacer.",
         "secciones": [
@@ -35,6 +42,7 @@ GUIAS = {
     },
     "cv-sin-experiencia": {
         "titulo": "Cómo hacer un CV sin experiencia laboral",
+        "corto": "CV sin experiencia",
         "descripcion": "Qué poner cuando buscas tu primer empleo.",
         "respuesta": "Pon primero tu perfil y tus estudios, y usa proyectos escolares, servicio social, prácticas y trabajos informales como experiencia. Describe lo que hiciste y qué resultado dio.",
         "secciones": [
@@ -42,17 +50,6 @@ GUIAS = {
             ("Cómo escribirlo", ["Di qué hiciste, con qué y para qué. En lugar de «proyecto de inventario», escribe: «Desarrollé en Python un inventario para el laboratorio que registra cada préstamo»."]),
             ("Orden recomendado", ["Nombre y contacto.", "Perfil de 2 o 3 líneas con el puesto que buscas.", "Educación.", "Proyectos y prácticas.", "Habilidades e idiomas con tu nivel real."]),
             ("Qué quitar", ["Deja fuera tu CURP, estado civil, dirección completa y referencias. Compártelos solo cuando una empresa que ya verificaste los necesite."]),
-        ],
-    },
-    "perfil-de-linkedin": {
-        "titulo": "Cómo mejorar tu perfil de LinkedIn para buscar trabajo",
-        "descripcion": "Titular, «Acerca de», experiencia y aptitudes.",
-        "respuesta": "Pon en tu titular el puesto que buscas y tus herramientas, cuenta en «Acerca de» qué haces y qué has logrado, describe tu experiencia con datos reales y agrega las aptitudes que piden las vacantes y que sí tienes.",
-        "secciones": [
-            ("Titular", ["Tienes 220 caracteres. Escribe puesto, especialidad y herramientas: «Técnica en mantenimiento industrial | PLC, neumática y Excel». Evita usarlo para decir que buscas empleo: para eso está «Open to work»."]),
-            ("Acerca de", ["La primera línea dice qué haces.", "Después, uno o dos logros con datos reales.", "Al final, qué buscas y cómo contactarte."]),
-            ("Experiencia y aptitudes", ["Usa los mismos puestos y fechas que en tu CV.", "Empieza cada punto con un verbo.", "Agrega al menos 10 aptitudes que puedas defender en una entrevista."]),
-            ("Cuida tus datos", ["No publiques tu dirección, CURP ni documentos. Si alguien te ofrece empleo y te pide dinero o tu contraseña, es fraude."]),
         ],
     },
 }

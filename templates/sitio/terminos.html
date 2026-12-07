@@ -13,7 +13,7 @@
   <h2>Pase de pago</h2>
   <p>{% if pagos_activos %}Cuesta ${{ precio }} MXN, es un pago único y dura al menos {{ dias }} días desde que se aprueba. No se renueva solo.{% else %}Por ahora no hay cobros.{% endif %}</p>
   {% if pagos_activos %}<h2>Reembolsos</h2>
-  <p>Si pagaste y la generación de documentos no funcionó, escríbenos dentro de los 30 días siguientes con tu código y te devolvemos el dinero por Mercado Pago. Esto no limita tus derechos como persona consumidora.</p>{% endif %}
+  <p>Si pagaste y la generación de documentos no funcionó, <a href="/quejas">escríbenos</a> dentro de los 30 días siguientes con tu código y te devolvemos el dinero por Mercado Pago. Esto no limita tus derechos como persona consumidora.</p>{% endif %}
   <h2>Uso permitido</h2>
   <p>No intentes saturar el sitio, saltarte sus límites ni subir archivos dañinos.</p>
   <h2>{% if contacto %}Contacto y ley{% else %}Ley{% endif %} aplicable</h2>

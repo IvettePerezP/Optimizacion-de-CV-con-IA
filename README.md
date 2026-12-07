@@ -12,9 +12,12 @@ Nació como mi proyecto de titulación de Ingeniería en Mecatrónica en la UTSV
 - **¿Soy apto?:** lee la vacante por enlace o texto, separa sus requisitos y muestra qué demuestra el CV, qué cumple la persona y qué le falta. Hasta 5 vacantes.
 - **LinkedIn:** puntaje del perfil con el PDF que exporta LinkedIn o con texto pegado. No visita linkedin.com.
 - **IA opcional (Gemini):** nivel, puestos sugeridos, consejos, CV mejorado, carta, preguntas de entrevista, titulares y «Acerca de» para LinkedIn.
-- **Creador de CV:** tres plantillas de una columna que se guardan como PDF o Word. El borrador se queda en el navegador.
+- **Creador de CV:** cuatro plantillas de una columna que se guardan como PDF o Word. El borrador se queda en el navegador.
 - **App para iPhone y Android:** es una PWA que se instala desde https://mimatucv.vercel.app/app. Abre sin internet y, en Android, recibe vacantes desde «Compartir».
-- **Pase de pago opcional:** Checkout Pro de Mercado Pago, sin base de datos.
+- **Guías, blog, habilidades por oficio y documentos laborales:** textos propios, con práctica de entrevista.
+- **Estadísticas en vivo y quejas con folio:** opcionales, con Upstash Redis.
+- **Servidor MCP:** `/mcp`, para usar las herramientas desde asistentes de IA.
+- **Pase de pago opcional:** Checkout Pro de Mercado Pago.
 
 ## Instalación
 
@@ -38,7 +41,9 @@ Abre http://localhost:5000. Las variables están explicadas en `.env.example`. S
 - `Herramientas_Extra/api/linkedin.py`: revisión del perfil de LinkedIn
 - `Herramientas_Extra/api/archivo_pdf.py`: PDF del CV para el celular
 - `Herramientas_Extra/api/pagos.py`: Mercado Pago
-- `Herramientas_Extra/api/contenido.py`: preguntas frecuentes y guías
+- `Herramientas_Extra/api/contenido.py`, `guias.py`, `blog.py` y `plantillas.py`: textos
+- `Herramientas_Extra/api/almacen.py`: estadísticas y quejas en Redis
+- `Herramientas_Extra/api/mcp.py`: servidor MCP
 - `templates/sitio/` y `static/`: interfaz
 - `server.ts`, `templates/index.html` y `templates/editor.html`: versión anterior en Node.js
 
