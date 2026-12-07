@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Crear CV gratis en PDF | MimaTuCV{% endblock %}
+{% block descripcion %}Crea tu CV gratis con plantillas de una columna que los ATS pueden leer. Sin registro: tus datos se quedan en tu navegador.{% endblock %}
+{% block contenido %}
+<section class="bloque taller">
+  <form id="datos" autocomplete="on">
+    <h1>Crea tu CV</h1>
+    <p>Llena lo que tengas y guárdalo como PDF. Tus datos se quedan en este navegador.</p>
+    <fieldset class="opciones"><legend>Plantilla</legend>
+      <label><input type="radio" name="plantilla" value="clasica" checked> Clásica</label>
+      <label><input type="radio" name="plantilla" value="moderna"> Moderna</label>
+      <label><input type="radio" name="plantilla" value="compacta"> Compacta</label></fieldset>
+    <label>Nombre completo<input name="nombre" autocomplete="name"></label>
+    <label>Puesto que buscas<input name="puesto"></label>
+    <label>Correo<input name="correo" type="email" autocomplete="email"></label>
+    <label>Teléfono<input name="telefono" type="tel" autocomplete="tel"></label>
+    <label>Ciudad<input name="ciudad"></label>
+    <label>LinkedIn o portafolio<input name="enlace"></label>
+    <label>Perfil (2 o 3 líneas)<textarea name="perfil" rows="3"></textarea></label>
+    <div id="experiencia"></div><button type="button" class="texto" data-agregar="experiencia">Agregar experiencia</button>
+    <div id="educacion"></div><button type="button" class="texto" data-agregar="educacion">Agregar estudios</button>
+    <label>Habilidades, separadas por comas<textarea name="habilidades" rows="2"></textarea></label>
+    <label>Idiomas<input name="idiomas" placeholder="Español nativo, inglés B2"></label>
+    <div class="botones"><button type="button" class="boton lleno" id="guardar">Guardar como PDF</button><button type="button" class="texto" id="borrar">Borrar mis datos</button></div>
+    <p class="aviso">En la ventana que se abre, elige «Guardar como PDF».</p>
+  </form>
+  <div class="vista"><article id="hoja" class="hoja clasica" aria-label="Vista previa"></article></div>
+</section>
+{% endblock %}
+{% block guiones %}<script src="/static/crear.js" defer></script>{% endblock %}

@@ -25,6 +25,7 @@ keys/
 *.txt
 !requirements.txt
 !runtime.txt
+!static/bricolage-OFL.txt
 
 # Editor y sistema
 .vscode/

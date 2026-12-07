@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Aviso de privacidad | MimaTuCV{% endblock %}
+{% block descripcion %}Qué datos usa MimaTuCV, para qué, con quién los comparte y cómo ejercer tus derechos.{% endblock %}
+{% block contenido %}
+<article class="bloque angosto">
+  <h1>Aviso de privacidad</h1>
+  <p>Última actualización: 6 de diciembre de 2026.</p>
+  <h2>Responsable</h2>
+  <p>Ivette Pérez Pérez, en Coatzacoalcos, Veracruz, México, es responsable de los datos personales que se tratan en MimaTuCV. Contacto: {% if contacto %}<a href="mailto:{{ contacto }}">{{ contacto }}</a>{% else %}<a href="https://www.linkedin.com/in/ivetteperez1/">mensaje por LinkedIn</a>{% endif %}.</p>
+  <h2>Qué datos usamos y para qué</h2>
+  <ul>
+    <li><b>Tu CV y las vacantes que pegas:</b> para calcular el puntaje, compararlos y generar los documentos que pides. Se procesan en memoria y no los guardamos.</li>
+    <li><b>Lo que escribes en «Crear CV»:</b> se guarda solo en tu navegador. Puedes borrarlo desde ahí.</li>
+    <li><b>Tu dirección IP:</b> para evitar abusos. El servidor también puede registrarla en sus bitácoras técnicas.</li>
+    <li><b>Tu pago:</b> lo procesa Mercado Pago. Nosotros consultamos el estado de la orden; no vemos los datos de tu tarjeta.</li>
+  </ul>
+  <p>No pongas en tu CV datos de salud, religión, afiliación política ni documentos de identidad. No los necesitamos.</p>
+  <h2>Quién más interviene</h2>
+  <ul>
+    <li><b>Vercel</b> aloja el sitio.</li>
+    <li><b>Google Gemini</b> recibe el texto de tu CV, sin correo ni teléfono, solo si activas los consejos con IA o generas un documento. Si lees una vacante por enlace, también recibe su texto. Tu nombre y tu historial sí van en ese texto. Según el plan de la API, Google puede usarlo para mejorar sus productos y personas pueden revisarlo. Lee los <a href="https://ai.google.dev/gemini-api/terms">términos de su API</a>.</li>
+    <li><b>Mercado Pago</b> procesa los pagos.</li>
+  </ul>
+  <p>Estas empresas pueden tratar los datos fuera de México. No vendemos tus datos ni los usamos para publicidad.</p>
+  <h2>Cómo limitar el uso</h2>
+  <p>Si no marcas «Agregar consejos con IA» ni generas documentos, tu CV no se envía a Google. El puntaje funciona igual.</p>
+  <h2>Tus derechos</h2>
+  <p>Puedes pedir acceso, rectificación, cancelación u oposición (derechos ARCO), o revocar tu consentimiento, por el medio de contacto de arriba. Di qué derecho quieres ejercer y cómo responderte. Como no guardamos tu CV, normalmente no habrá una copia que borrar.</p>
+  <h2>Almacenamiento en tu navegador</h2>
+  <p>No usamos cookies de publicidad ni de seguimiento. Guardamos en tu navegador el borrador de tu CV y el código de tu pase.</p>
+  <h2>Cambios</h2>
+  <p>Publicaremos aquí cualquier cambio, con su fecha.</p>
+</article>
+{% endblock %}

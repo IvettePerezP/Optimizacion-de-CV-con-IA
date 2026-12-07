@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Precios | MimaTuCV{% endblock %}
+{% block descripcion %}Revisar tu CV, compararlo con vacantes y usar las plantillas es gratis en MimaTuCV. {% if pagos_activos %}El pase de ${{ precio }} MXN incluye documentos con IA por {{ dias }} días.{% endif %}{% endblock %}
+{% block contenido %}
+<section class="bloque angosto">
+  <h1>Precios</h1>
+  <p id="aviso-pago" class="aviso" role="status"></p>
+  {% if pagos_activos %}
+  <div class="tabla"><table>
+    <thead><tr><th scope="col">Herramienta</th><th scope="col">Gratis</th><th scope="col">Pase</th></tr></thead>
+    <tr><th scope="row">Puntaje y acciones</th><td>Sí</td><td>Sí</td></tr>
+    <tr><th scope="row">Comparación con vacantes</th><td>Sí</td><td>Sí</td></tr>
+    <tr><th scope="row">Plantillas en PDF</th><td>Sí</td><td>Sí</td></tr>
+    <tr><th scope="row">CV mejorado, carta y LinkedIn con IA</th><td>No</td><td>Sí</td></tr>
+    <tr><th scope="row">Precio</th><td>$0</td><td>${{ precio }} MXN</td></tr>
+  </table></div>
+  <p>Es un pago único por {{ dias }} días. No se renueva solo.</p>
+  <button class="boton lleno" id="pagar">Pagar ${{ precio }} con Mercado Pago</button>
+  <p>Pagas en la página de Mercado Pago. MimaTuCV nunca ve los datos de tu tarjeta.</p>
+  <h2>Tu código</h2>
+  <p>Guárdalo. Sirve para usar tu pase en otro celular o computadora.</p>
+  <form id="recuperar"><label>Código del pase<input id="codigo" autocomplete="off" spellcheck="false"></label><button class="boton">Revisar mi pase</button></form>
+  {% else %}
+  <p class="entrada">Por ahora todo es gratis: el puntaje, la comparación con vacantes, las plantillas y los documentos con IA.</p>
+  <a class="boton lleno" href="/">Revisar mi CV</a>
+  {% endif %}
+</section>
+{% endblock %}
+{% block guiones %}{% if pagos_activos %}<script src="/static/precios.js" defer></script>{% endif %}{% endblock %}

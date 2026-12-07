@@ -8,5 +8,9 @@ services:
     envVars:
       - key: GEMINI_API_KEY
         sync: false
+      - key: SITIO_URL
+        sync: false
+      - key: MP_ACCESS_TOKEN
+        sync: false
       - key: PYTHONUNBUFFERED
         value: "1"
