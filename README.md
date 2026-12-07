@@ -1,19 +1,18 @@
-# Optimizador de CV con IA
+# MimaTuCV
 
-Proyecto de titulación de **Ingeniería en Mecatrónica** (UTSV). Audita currículums en PDF bajo criterios ATS, los compara con vacantes reales y sugiere puestos y mejoras con IA.
+Revisa tu CV en PDF o DOCX, le da un puntaje de 0 a 100, lo compara con vacantes y ayuda a crear uno que los sistemas ATS puedan leer.
 
-**Demo:** https://optimizacion-de-cv-con-ia.vercel.app
+**Sitio:** https://mimatucv.vercel.app
+
+Nació como mi proyecto de titulación de Ingeniería en Mecatrónica en la UTSV, con el nombre CV Optimizer.
 
 ## Qué hace
 
-- **Auditoría ATS:** revisa que el PDF tenga texto legible, datos de contacto y secciones estándar.
-- **Compatibilidad con la vacante:** similitud de coseno sobre la frecuencia de palabras, con las palabras clave que faltan en el CV. Compara hasta 10 vacantes, por texto o URL.
-- **Sugerencias con Gemini:** puestos compatibles y consejos de redacción.
-- **Documentos:** carta de presentación y CV corregido para la primera vacante, en texto.
-
-## Tecnologías
-
-Python, Flask, pypdf, BeautifulSoup y la API de Gemini. Se despliega en Vercel (`vercel.json`) o Render (`render.yaml`).
+- **Diagnóstico:** puntaje en ATS, claridad, impacto, enfoque y legibilidad, con las mejoras que más lo suben. Usa reglas fijas, así que el mismo CV siempre recibe el mismo puntaje.
+- **Comparación con vacantes:** similitud de coseno y palabras clave que faltan, hasta en 5 vacantes.
+- **IA opcional (Gemini):** nivel, puestos sugeridos, consejos, CV mejorado, carta de presentación y «Acerca de» para LinkedIn.
+- **Creador de CV:** tres plantillas de una columna que se guardan como PDF. Los datos se quedan en el navegador.
+- **Pase de pago opcional:** Checkout Pro de Mercado Pago, sin base de datos.
 
 ## Instalación
 
@@ -27,19 +26,17 @@ cp .env.example .env            # En Windows: copy .env.example .env
 python -m Herramientas_Extra.api.app
 ```
 
-Abre http://localhost:5000.
-
-## Configuración
-
-Pon tu clave de [Google AI Studio](https://aistudio.google.com/apikey) en `GEMINI_API_KEY`, dentro de `.env` o en las variables de entorno de Vercel o Render. Nunca la escribas en el código. Sin clave, la auditoría y la compatibilidad funcionan, pero no las sugerencias de IA.
+Abre http://localhost:5000. Las variables están explicadas en `.env.example`. Sin ninguna clave, el diagnóstico, la comparación y las plantillas funcionan.
 
 ## Estructura
 
-- `Herramientas_Extra/api/app.py`: aplicación Flask (la que usa la demo).
-- `templates/index.html`: interfaz.
-- `server.ts`: versión alternativa en Node.js/Express.
-- `Herramientas_Extra/Generador_de_cv.py`: genera 25 CV ficticios para pruebas (requiere `pip install faker`).
+- `Herramientas_Extra/api/app.py`: rutas, lectura de archivos e IA
+- `Herramientas_Extra/api/diagnostico.py`: reglas del puntaje
+- `Herramientas_Extra/api/pagos.py`: Mercado Pago
+- `Herramientas_Extra/api/contenido.py`: preguntas frecuentes y guías
+- `templates/sitio/` y `static/`: interfaz
+- `server.ts`, `templates/index.html` y `templates/editor.html`: versión anterior en Node.js
 
 ## Licencia
 
-[MIT](LICENSE)
+Código bajo [MIT](LICENSE). La fuente Bricolage Grotesque usa la [SIL Open Font License](static/bricolage-OFL.txt).

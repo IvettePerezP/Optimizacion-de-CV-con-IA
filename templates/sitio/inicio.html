@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block titulo %}MimaTuCV: revisa y mejora tu CV en línea{% endblock %}
+{% block descripcion %}Sube tu CV en PDF o Word y recibe un puntaje de 0 a 100 con mejoras concretas. Compáralo con vacantes y crea uno que los ATS puedan leer.{% endblock %}
+{% block cabeza %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@graph": [
+    {"@type": "Organization", "@id": sitio ~ "/#organizacion", "name": "MimaTuCV", "url": sitio, "logo": sitio ~ "/static/og.png",
+     "description": "Herramienta en español para revisar, mejorar y crear currículums.",
+     "founder": {"@type": "Person", "name": "Ivette Pérez", "url": "https://ivetteperezp.github.io", "sameAs": ["https://www.linkedin.com/in/ivetteperez1/", "https://github.com/IvettePerezP"]},
+     "address": {"@type": "PostalAddress", "addressLocality": "Coatzacoalcos", "addressRegion": "Veracruz", "addressCountry": "MX"}},
+    {"@type": "WebSite", "name": "MimaTuCV", "url": sitio, "inLanguage": "es-MX", "publisher": {"@id": sitio ~ "/#organizacion"}},
+    {"@type": "WebApplication", "name": "MimaTuCV", "url": sitio, "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "es-MX",
+     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "MXN"}, "publisher": {"@id": sitio ~ "/#organizacion"}}
+  ]} | tojson }}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for p, r in preguntas %}{{ {"@type": "Question", "name": p, "acceptedAnswer": {"@type": "Answer", "text": r}} | tojson }}{{ "," if not loop.last }}{% endfor %}]}</script>
+{% endblock %}
+{% block contenido %}
+<section class="heroe">
+  <div>
+    <h1>Tu CV también necesita cariño</h1>
+    <p class="entrada">MimaTuCV revisa tu currículum, le da un puntaje de 0 a 100 y te dice qué arreglar para buscar trabajo en México y Latinoamérica.</p>
+  </div>
+  <form id="forma" class="herramienta">
+    <label class="soltar" id="soltar">
+      <input type="file" id="cv" name="cv" accept=".pdf,.docx" required>
+      <span class="boton">Elegir mi CV</span>
+      <span id="archivo">o arrástralo aquí. PDF o DOCX, hasta 4 MB.</span>
+    </label>
+    <details>
+      <summary>Comparar con una vacante (opcional)</summary>
+      <div id="vacantes"></div>
+      <button type="button" class="texto" id="otra">Agregar otra vacante</button>
+    </details>
+    <label class="casilla"><input type="checkbox" name="ia" value="si"><span>Agregar consejos con IA. Envía el texto de tu CV a Google Gemini, sin tu correo ni teléfono.</span></label>
+    <label class="casilla"><input type="checkbox" required><span>Tengo 18 años o más y acepto los <a href="/terminos">términos</a> y el <a href="/privacidad">aviso de privacidad</a>.</span></label>
+    <button class="boton lleno" id="revisar">Revisar mi CV</button>
+    <p class="aviso" id="aviso" role="status"></p>
+  </form>
+</section>
+
+<section id="resultados" class="bloque" hidden tabindex="-1" aria-label="Resultados">
+  <div class="diagnostico">
+    <div class="puntaje"><strong id="puntaje"></strong><span>de 100</span><p id="lectura"></p></div>
+    <div id="areas" class="areas"></div>
+  </div>
+  <h2>Arregla esto primero</h2>
+  <ol id="acciones" class="acciones"></ol>
+  <div id="ia" hidden>
+    <h2>Lo que ve la IA</h2>
+    <p id="ia-resumen"></p>
+    <dl class="datos"><div><dt>Nivel estimado</dt><dd id="ia-nivel"></dd></div><div><dt>Puestos que te quedan</dt><dd id="ia-roles"></dd></div></dl>
+    <ul id="ia-consejos"></ul>
+  </div>
+  <div id="comparacion" hidden><h2>Tu CV frente a la vacante</h2><div id="lista-vacantes"></div></div>
+  <h2>Genera tus documentos</h2>
+  <p>{% if pagos_activos %}Incluidos en el <a href="/precios">pase de ${{ precio }} MXN</a>. {% endif %}Los escribe Google Gemini con el texto de tu CV, sin tu correo ni teléfono. Revísalos antes de enviarlos.</p>
+  <div class="botones">
+    <button class="boton" data-doc="cv">CV mejorado</button>
+    <button class="boton" data-doc="carta">Carta de presentación</button>
+    <button class="boton" data-doc="linkedin">«Acerca de» para LinkedIn</button>
+  </div>
+  <p class="aviso" id="aviso-doc" role="status"></p>
+  <div id="documento" hidden>
+    <label for="texto-doc">Tu documento (puedes editarlo)</label>
+    <textarea id="texto-doc" rows="16"></textarea>
+    <div class="botones"><button class="boton" id="copiar">Copiar</button><button class="boton" id="descargar">Descargar .txt</button></div>
+  </div>
+</section>
+
+<section class="bloque">
+  <h2>Qué puedes hacer aquí</h2>
+  <div class="tabla"><table>
+    <tr><th scope="row"><a href="#forma">Revisar tu CV</a></th><td>Puntaje en cinco áreas y los cambios que más lo suben.</td></tr>
+    <tr><th scope="row"><a href="#forma">Compararlo con vacantes</a></th><td>Palabras clave que ya tienes y las que faltan, hasta en 5 vacantes.</td></tr>
+    <tr><th scope="row"><a href="/crear-cv">Crear uno desde cero</a></th><td>Tres plantillas de una columna que guardas como PDF.</td></tr>
+    <tr><th scope="row"><a href="/precios">Generar documentos</a></th><td>CV mejorado, carta de presentación y «Acerca de» para LinkedIn.</td></tr>
+  </table></div>
+</section>
+
+<section class="bloque">
+  <h2>Preguntas frecuentes</h2>
+  {% for p, r in preguntas %}<details class="pregunta"><summary>{{ p }}</summary><p>{{ r }}</p></details>{% endfor %}
+</section>
+{% endblock %}
+{% block guiones %}<script src="/static/inicio.js" defer></script>{% endblock %}

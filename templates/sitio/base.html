@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}{% endblock %}</title>
+<meta name="description" content="{% block descripcion %}{% endblock %}">
+<link rel="canonical" href="{{ sitio }}{{ request.path }}">
+<meta property="og:site_name" content="MimaTuCV">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="{{ self.titulo() }}">
+<meta property="og:description" content="{{ self.descripcion() }}">
+<meta property="og:url" content="{{ sitio }}{{ request.path }}">
+<meta property="og:image" content="{{ sitio }}/static/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14342b">
+{% if google_verificacion %}<meta name="google-site-verification" content="{{ google_verificacion }}">{% endif %}
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/static/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/sitio.css">
+{% block cabeza %}{% endblock %}
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="barra">
+  <a class="marca" href="/"><img src="/static/logo.svg" alt="" width="36" height="36">MimaTuCV</a>
+  <nav aria-label="Principal"><a href="/">Revisar CV</a><a href="/crear-cv">Crear CV</a><a href="/precios">Precios</a></nav>
+</header>
+<main id="contenido">{% block contenido %}{% endblock %}</main>
+<footer class="pie">
+  <div><b>Guías</b>{% for s, g in guias.items() %}<a href="/guias/{{ s }}">{{ g.titulo }}</a>{% endfor %}</div>
+  <div><b>Legal</b><a href="/privacidad">Aviso de privacidad</a><a href="/terminos">Términos de uso</a></div>
+  <div><b>Quién lo hace</b><a href="https://ivetteperezp.github.io" rel="author">Ivette Pérez</a><a href="https://github.com/IvettePerezP/Optimizacion-de-CV-con-IA">Código en GitHub</a></div>
+  <p>© {{ anio }} MimaTuCV. Hecho en Coatzacoalcos, Veracruz. Nació como proyecto de titulación de Ingeniería en Mecatrónica.</p>
+</footer>
+{% block guiones %}{% endblock %}
+</body>
+</html>
