@@ -39,4 +39,8 @@ Abre http://localhost:5000. Las variables están explicadas en `.env.example`. S
 
 ## Licencia
 
-Código bajo [MIT](LICENSE). La fuente Bricolage Grotesque usa la [SIL Open Font License](static/bricolage-OFL.txt).
+Required Notice: Copyright 2026 Ivette Pérez Pérez (https://mimatucv.vercel.app)
+
+Desde el 7 de diciembre de 2026, el código usa la licencia [PolyForm Noncommercial 1.0.0](LICENSE): puedes verlo, probarlo y adaptarlo para fines no comerciales. Para uso comercial, [escríbeme por LinkedIn](https://www.linkedin.com/in/ivetteperez1/). Las versiones anteriores se publicaron con licencia MIT.
+
+La fuente Bricolage Grotesque usa la [SIL Open Font License](static/bricolage-OFL.txt).
