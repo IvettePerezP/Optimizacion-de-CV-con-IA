@@ -11,6 +11,10 @@ __pycache__/
 *.pyd
 .pytest_cache/
 
+# Node
+node_modules/
+dist/
+
 # Secretos y configuracion local
 .env
 *.env

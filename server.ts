@@ -30,6 +30,7 @@ const upload = multer({ storage: multer.memoryStorage() });
 
 // Gemini AI setup
 const apiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "").trim();
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
 
 async function extractPdfText(buffer: Buffer): Promise<string> {
@@ -202,7 +203,7 @@ Formato de respuesta estrictamente breve:
 Texto del CV: ${textoCv.slice(0, 3000)}`;
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: GEMINI_MODEL,
       contents: prompt,
     });
 
@@ -241,7 +242,7 @@ CV ORIGINAL:
 ${textoCv.slice(0, 3500)}`;
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: GEMINI_MODEL,
       contents: prompt,
     });
 
@@ -299,7 +300,7 @@ Responde unicamente en formato JSON puro sin bloques de codigo ni markdown con l
 Texto a analizar: ${textoSucio.slice(0, 3000)}`;
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: GEMINI_MODEL,
       contents: prompt,
     });
 
@@ -459,7 +460,7 @@ ${vacanteDescUsar.slice(0, 3500)}`;
   }
 
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: GEMINI_MODEL,
     contents: prompt,
   });
 

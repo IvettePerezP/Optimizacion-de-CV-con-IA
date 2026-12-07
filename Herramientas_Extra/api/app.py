@@ -1,28 +1,48 @@
+import ipaddress
 import json
 import math
 import os
 import re
+import socket
 from collections import Counter
 from io import BytesIO
+from urllib.parse import urljoin, urlparse
 
-import google.generativeai as genai
 import requests
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request, send_file
 from flask_cors import CORS
+from google import genai
+from google.genai import types
 from pypdf import PdfReader
+from pypdf.errors import PyPdfError
 
 
 load_dotenv()
 
 api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-if api_key:
-    genai.configure(api_key=api_key)
+GEMINI_MODEL = os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite"
+cliente_ia = (
+    genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=40_000))
+    if api_key
+    else None
+)
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 app = Flask(__name__, template_folder=os.path.join(BASE_DIR, "templates"))
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # CV en PDF de hasta 5 MB
 CORS(app)
+
+MAX_BYTES_URL = 2 * 1024 * 1024
+MAX_REDIRECCIONES = 4
+IA_NO_DISPONIBLE = "Sugerencia de IA no disponible por el momento. Intenta de nuevo en unos minutos."
+CONSEJOS_BASE = [
+    "Sustituye frases pasivas por verbos de acción: 'Lideré', 'Desarrollé', 'Implementé' u 'Optimicé'.",
+    "Cuantifica tus logros con porcentajes, tiempos o volumen, siempre con datos reales.",
+    "Menciona en tu experiencia las herramientas que pide la vacante y que sí dominas.",
+    "Usa la fórmula STAR (Situación, Tarea, Acción, Resultado) en cada viñeta.",
+]
 
 STOPWORDS_ES = {
     "de", "la", "que", "el", "en", "los", "del", "las", "por", "para",
@@ -31,12 +51,46 @@ STOPWORDS_ES = {
 }
 
 
+def es_url_publica(url):
+    """Solo acepta http(s) hacia direcciones públicas, nunca hacia la red interna del servidor."""
+    partes = urlparse(url)
+    if partes.scheme not in ("http", "https") or not partes.hostname:
+        return False
+    try:
+        puerto = partes.port or (443 if partes.scheme == "https" else 80)
+        direcciones = socket.getaddrinfo(partes.hostname, puerto, type=socket.SOCK_STREAM)
+        return bool(direcciones) and all(
+            ipaddress.ip_address(d[4][0].split("%")[0]).is_global for d in direcciones
+        )
+    except (OSError, ValueError):
+        return False
+
+
+def descargar_html(url):
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    for _ in range(MAX_REDIRECCIONES):
+        if not es_url_publica(url):
+            return None
+        with requests.get(url, headers=headers, timeout=10, stream=True, allow_redirects=False) as r:
+            if r.is_redirect:
+                url = urljoin(url, r.headers["Location"])
+                continue
+            r.raise_for_status()
+            contenido = b""
+            for bloque in r.iter_content(65536):
+                contenido += bloque
+                if len(contenido) >= MAX_BYTES_URL:
+                    break
+            return contenido
+    return None
+
+
 def extraer_texto_url(url):
     try:
-        headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
-        respuesta = requests.get(url, headers=headers, timeout=10)
-        respuesta.raise_for_status()
-        soup = BeautifulSoup(respuesta.text, "html.parser")
+        html = descargar_html(url.strip())
+        if not html:
+            return None
+        soup = BeautifulSoup(html, "html.parser")
 
         for script in soup(["script", "style"]):
             script.extract()
@@ -46,6 +100,7 @@ def extraer_texto_url(url):
         trozos = (frase.strip() for linea in lineas for frase in linea.split("  "))
         return "\n".join(chunk for chunk in trozos if chunk)
     except Exception:
+        app.logger.warning("No se pudo leer la URL de la vacante", exc_info=True)
         return None
 
 
@@ -62,16 +117,27 @@ def resolver_texto_vacante(desc, url):
     return desc or ""
 
 
+def preguntar_gemini(prompt):
+    respuesta = cliente_ia.models.generate_content(model=GEMINI_MODEL, contents=prompt)
+    texto = (respuesta.text or "").strip()
+    if not texto:
+        raise ValueError("Gemini devolvió una respuesta vacía")
+    return texto
+
+
+def leer_json_ia(texto):
+    return json.loads(texto.replace("```json", "").replace("```", "").strip())
+
+
 def generar_con_gemini(prompt, fallback):
-    if not api_key:
+    if not cliente_ia:
         return fallback
 
     try:
-        model = genai.GenerativeModel("gemini-1.5-flash")
-        response = model.generate_content(prompt)
-        return response.text.strip()
-    except Exception as e:
-        return f"{fallback}\n\nNota: no se pudo completar la generacion con IA. Detalle: {str(e)}"
+        return preguntar_gemini(prompt)
+    except Exception:
+        app.logger.exception("Error al generar el documento con Gemini")
+        return f"{fallback}\n\nNota: la IA no respondió; este es un borrador básico."
 
 
 def enviar_txt(nombre_archivo, contenido):
@@ -85,11 +151,10 @@ def enviar_txt(nombre_archivo, contenido):
 
 
 def obtener_sugerencia_puestos(texto_cv):
-    if not api_key:
+    if not cliente_ia:
         return "Sugerencia de IA no disponible: falta configurar GEMINI_API_KEY o GOOGLE_API_KEY."
 
     try:
-        model = genai.GenerativeModel("gemini-1.5-flash")
         prompt = f"""
         Actua como un Headhunter de alto nivel especializado en Ingenieria y Tecnologia.
         Analiza profundamente el siguiente CV y determina, mediante inferencia logica,
@@ -102,10 +167,35 @@ def obtener_sugerencia_puestos(texto_cv):
 
         Texto del CV: {texto_cv[:3000]}
         """
-        response = model.generate_content(prompt)
-        return response.text
-    except Exception as e:
-        return f"Sugerencia de IA no disponible: {str(e)}"
+        return preguntar_gemini(prompt)
+    except Exception:
+        app.logger.exception("Error al pedir la sugerencia de puestos")
+        return IA_NO_DISPONIBLE
+
+
+def obtener_consejos_redaccion(texto_cv, resultados_vs):
+    if not cliente_ia:
+        return CONSEJOS_BASE
+
+    faltantes = sorted({kw for r in resultados_vs for kw in r["faltantes"]})
+    titulo = resultados_vs[0]["titulo"] if resultados_vs else "Puesto objetivo"
+    prompt = f"""
+    Actua como reclutador experto en optimizacion de CV para ATS.
+    Compara la experiencia de este CV con la vacante "{titulo}".
+    Palabras clave faltantes: {", ".join(faltantes) or "ninguna principal"}.
+    Da exactamente 4 consejos concretos para reescribir la experiencia, sin inventar datos.
+    Responde unicamente con un arreglo JSON de 4 textos en espanol, sin markdown.
+
+    CV:
+    {texto_cv[:3500]}
+    """
+    try:
+        consejos = leer_json_ia(preguntar_gemini(prompt))
+        if isinstance(consejos, list) and consejos:
+            return [str(c) for c in consejos[:4]]
+    except Exception:
+        app.logger.exception("Error al generar los consejos de redacción")
+    return CONSEJOS_BASE
 
 
 def auditar_ats(texto_completo):
@@ -176,30 +266,35 @@ def inicio():
 
 @app.route("/extraer_vacante", methods=["POST"])
 def api_extraer_vacante():
-    data = request.json or {}
-    url = data.get("url")
+    data = request.get_json(silent=True)
+    url = data.get("url") if isinstance(data, dict) else None
 
-    if not url or not url.startswith("http"):
+    if not isinstance(url, str) or not url.strip().startswith("http"):
         return jsonify({"error": "URL no valida"}), 400
 
     texto_sucio = extraer_texto_url(url)
     if not texto_sucio:
         return jsonify({"error": "No se pudo leer el contenido de la URL"}), 400
 
-    if not api_key:
+    if not cliente_ia:
         return jsonify({"titulo": "Puesto Detectado", "descripcion": texto_sucio[:500]})
 
     try:
-        model = genai.GenerativeModel("gemini-1.5-flash")
         prompt = (
-            "Extrae el titulo del puesto y un resumen de 3 lineas de los requisitos "
+            "Extrae el titulo del puesto, la empresa y un resumen de los requisitos "
             "clave. Responde unicamente en formato JSON puro sin bloques de codigo "
-            f"ni markdown con las llaves 'titulo' y 'descripcion'. Texto: {texto_sucio[:2500]}"
+            f"ni markdown con las llaves 'titulo', 'empresa' y 'descripcion'. Texto: {texto_sucio[:2500]}"
         )
-        res = model.generate_content(prompt)
-        respuesta_limpia = res.text.replace("```json", "").replace("```", "").strip()
-        return jsonify(json.loads(respuesta_limpia))
+        info = leer_json_ia(preguntar_gemini(prompt))
+        return jsonify(
+            {
+                "titulo": info.get("titulo") or "Puesto Detectado",
+                "empresa": info.get("empresa") or "",
+                "descripcion": info.get("descripcion") or texto_sucio[:500],
+            }
+        )
     except Exception:
+        app.logger.exception("Error al resumir la vacante")
         return jsonify({"titulo": "Puesto Detectado", "descripcion": texto_sucio[:500]})
 
 
@@ -211,7 +306,8 @@ def analizar_compatibilidad():
     archivo = request.files["cv-upload"]
 
     try:
-        texto_cv = extraer_texto_pdf(archivo)[:4000]
+        texto_completo = extraer_texto_pdf(archivo)
+        texto_cv = texto_completo[:4000]
 
         auditoria = auditar_ats(texto_cv)
         sugerencia_ia = obtener_sugerencia_puestos(texto_cv)
@@ -231,22 +327,87 @@ def analizar_compatibilidad():
                     {
                         "titulo": titulo,
                         "calificacion_10": nota_10,
-                        "veredicto": "Compatibilidad evaluada",
+                        "veredicto": "Perfil altamente calificado" if nota_10 >= 7 else "Requiere ajustes ATS",
                         "compatibilidad": nota_pct,
                         "faltantes": faltantes,
+                        "texto_vacante": texto_vacante[:3500],
                     }
                 )
 
         return jsonify(
             {
                 "status": "success",
+                "texto_cv": texto_completo,
                 "auditoria": auditoria,
                 "analisis_vs": resultados_vs,
                 "sugerencia_ia": sugerencia_ia,
+                "consejos_redaccion": obtener_consejos_redaccion(texto_cv, resultados_vs),
             }
         )
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+    except PyPdfError:
+        return jsonify({"error": "No se pudo leer el PDF. Revisa que no esté dañado o protegido."}), 400
+    except Exception:
+        app.logger.exception("Error al procesar la solicitud")
+        return jsonify({"error": "Ocurrió un error al procesar tu solicitud."}), 500
+
+
+def redactar_cover_letter(titulo, texto_cv, texto_vacante):
+    prompt = f"""
+    Redacta una carta de presentacion profesional en espanol para postular a: {titulo}.
+    Usa un tono claro, humano y directo. Debe tener 4 parrafos cortos.
+    Conecta la experiencia del CV con los requisitos de la vacante sin inventar datos.
+    Cierra con disponibilidad para entrevista.
+
+    CV:
+    {texto_cv[:4500]}
+
+    Vacante:
+    {texto_vacante[:3500]}
+    """
+    fallback = (
+        f"Carta de presentacion para {titulo}\n\n"
+        "Estimado equipo de seleccion:\n\n"
+        "Comparto mi postulacion para la vacante indicada. Mi perfil tecnico presenta "
+        "experiencia y habilidades relacionadas con los requisitos descritos, y me interesa "
+        "aportar valor desde una perspectiva orientada a resultados.\n\n"
+        "Quedo a disposicion para ampliar cualquier informacion en entrevista.\n"
+    )
+    return generar_con_gemini(prompt, fallback)
+
+
+def redactar_cv_corregido(titulo, texto_cv, texto_vacante):
+    auditoria = auditar_ats(texto_cv)
+    _, nota_pct, faltantes = calcular_vs(texto_cv, texto_vacante)
+    prompt = f"""
+    Reescribe y corrige este CV en espanol para mejorar su compatibilidad ATS con la vacante.
+    No inventes empresas, fechas, grados ni certificaciones. Conserva solo informacion del CV original.
+    Si faltan datos importantes, agrega una seccion final llamada "Recomendaciones para completar".
+    Usa formato limpio con estas secciones: Perfil profesional, Experiencia, Educacion,
+    Habilidades tecnicas, Palabras clave alineadas a la vacante y Recomendaciones.
+
+    Vacante objetivo: {titulo}
+    Compatibilidad actual: {nota_pct}%
+    Palabras clave faltantes detectadas: {", ".join(faltantes) if faltantes else "ninguna principal"}
+    Auditoria ATS: {json.dumps(auditoria, ensure_ascii=False)}
+
+    CV original:
+    {texto_cv[:5000]}
+
+    Vacante:
+    {texto_vacante[:3500]}
+    """
+    fallback = (
+        f"CV corregido para: {titulo}\n\n"
+        f"Compatibilidad actual estimada: {nota_pct}%\n"
+        f"Palabras clave a reforzar: {', '.join(faltantes) if faltantes else 'sin faltantes principales'}\n\n"
+        "Perfil profesional\n"
+        f"{texto_cv[:1200]}\n\n"
+        "Recomendaciones para completar\n"
+        "- Refuerza el CV con logros medibles.\n"
+        "- Incluye herramientas, tecnologias y competencias mencionadas en la vacante.\n"
+        "- Usa secciones claras para experiencia, educacion y habilidades.\n"
+    )
+    return generar_con_gemini(prompt, fallback)
 
 
 @app.route("/generar_cover_letter", methods=["POST"])
@@ -265,30 +426,13 @@ def generar_cover_letter():
         if not texto_vacante:
             return jsonify({"error": "Agrega una URL o descripcion de la vacante."}), 400
 
-        prompt = f"""
-        Redacta una carta de presentacion profesional en espanol para postular a: {titulo}.
-        Usa un tono claro, humano y directo. Debe tener 4 parrafos cortos.
-        Conecta la experiencia del CV con los requisitos de la vacante sin inventar datos.
-        Cierra con disponibilidad para entrevista.
-
-        CV:
-        {texto_cv[:4500]}
-
-        Vacante:
-        {texto_vacante[:3500]}
-        """
-        fallback = (
-            f"Carta de presentacion para {titulo}\n\n"
-            "Estimado equipo de seleccion:\n\n"
-            "Comparto mi postulacion para la vacante indicada. Mi perfil tecnico presenta "
-            "experiencia y habilidades relacionadas con los requisitos descritos, y me interesa "
-            "aportar valor desde una perspectiva orientada a resultados.\n\n"
-            "Quedo a disposicion para ampliar cualquier informacion en entrevista.\n"
-        )
-        contenido = generar_con_gemini(prompt, fallback)
+        contenido = redactar_cover_letter(titulo, texto_cv, texto_vacante)
         return enviar_txt("cover_letter.txt", contenido)
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+    except PyPdfError:
+        return jsonify({"error": "No se pudo leer el PDF. Revisa que no esté dañado o protegido."}), 400
+    except Exception:
+        app.logger.exception("Error al procesar la solicitud")
+        return jsonify({"error": "Ocurrió un error al procesar tu solicitud."}), 500
 
 
 @app.route("/corregir_cv", methods=["POST"])
@@ -307,41 +451,35 @@ def corregir_cv():
         if not texto_vacante:
             return jsonify({"error": "Agrega una URL o descripcion de la vacante."}), 400
 
-        auditoria = auditar_ats(texto_cv)
-        nota_10, nota_pct, faltantes = calcular_vs(texto_cv, texto_vacante)
-        prompt = f"""
-        Reescribe y corrige este CV en espanol para mejorar su compatibilidad ATS con la vacante.
-        No inventes empresas, fechas, grados ni certificaciones. Conserva solo informacion del CV original.
-        Si faltan datos importantes, agrega una seccion final llamada "Recomendaciones para completar".
-        Usa formato limpio con estas secciones: Perfil profesional, Experiencia, Educacion,
-        Habilidades tecnicas, Palabras clave alineadas a la vacante y Recomendaciones.
-
-        Vacante objetivo: {titulo}
-        Compatibilidad actual: {nota_pct}%
-        Palabras clave faltantes detectadas: {", ".join(faltantes) if faltantes else "ninguna principal"}
-        Auditoria ATS: {json.dumps(auditoria, ensure_ascii=False)}
-
-        CV original:
-        {texto_cv[:5000]}
-
-        Vacante:
-        {texto_vacante[:3500]}
-        """
-        fallback = (
-            f"CV corregido para: {titulo}\n\n"
-            f"Compatibilidad actual estimada: {nota_pct}%\n"
-            f"Palabras clave a reforzar: {', '.join(faltantes) if faltantes else 'sin faltantes principales'}\n\n"
-            "Perfil profesional\n"
-            f"{texto_cv[:1200]}\n\n"
-            "Recomendaciones para completar\n"
-            "- Refuerza el CV con logros medibles.\n"
-            "- Incluye herramientas, tecnologias y competencias mencionadas en la vacante.\n"
-            "- Usa secciones claras para experiencia, educacion y habilidades.\n"
-        )
-        contenido = generar_con_gemini(prompt, fallback)
+        contenido = redactar_cv_corregido(titulo, texto_cv, texto_vacante)
         return enviar_txt("cv_corregido_ats.txt", contenido)
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+    except PyPdfError:
+        return jsonify({"error": "No se pudo leer el PDF. Revisa que no esté dañado o protegido."}), 400
+    except Exception:
+        app.logger.exception("Error al procesar la solicitud")
+        return jsonify({"error": "Ocurrió un error al procesar tu solicitud."}), 500
+
+
+@app.route("/generar_documento", methods=["POST"])
+def generar_documento():
+    """Genera la carta o el CV corregido con el texto que ya se analizó en la página."""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Solicitud no válida."}), 400
+
+    texto_cv = str(data.get("cv_texto") or "")[:6000]
+    texto_vacante = str(data.get("vacante_desc") or "")[:3500]
+    titulo = str(data.get("vacante_titulo") or "Vacante objetivo")[:200]
+    if not texto_cv.strip() or not texto_vacante.strip():
+        return jsonify({"error": "Primero analiza tu CV con una vacante."}), 400
+
+    redactar = redactar_cover_letter if data.get("tipo") == "cover" else redactar_cv_corregido
+    return jsonify({"contenido": redactar(titulo, texto_cv, texto_vacante)})
+
+
+@app.errorhandler(413)
+def archivo_muy_grande(_error):
+    return jsonify({"error": "El archivo es muy grande. El máximo es 5 MB."}), 413
 
 
 if __name__ == "__main__":
