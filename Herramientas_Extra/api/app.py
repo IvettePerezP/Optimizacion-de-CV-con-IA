@@ -508,6 +508,12 @@ def administrar():
     return render_template("administrar.html")
 
 
+@app.get("/googlecf010778e90fd41c.html")
+def verificacion_google():
+    """Prueba ante Google Search Console que el sitio es nuestro. Si se quita, se pierde el acceso."""
+    return Response("google-site-verification: googlecf010778e90fd41c.html", mimetype="text/html")
+
+
 @app.get(f"/{INDEXNOW}.txt")
 def indexnow():
     return Response(INDEXNOW, mimetype="text/plain")
