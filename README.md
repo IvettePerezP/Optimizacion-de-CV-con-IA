@@ -4,7 +4,7 @@ Revisa tu CV en PDF o DOCX, le da un puntaje de 0 a 100, lo compara con vacantes
 
 **Sitio:** https://mimatucv.vercel.app
 
-Nació como mi proyecto de titulación de Ingeniería en Mecatrónica en la UTSV, con el nombre CV Optimizer.
+Nació como mi proyecto de titulación de Ingeniería en Mecatrónica en la UTSV: **Análisis de Compatibilidad Semántica y Optimización de Perfiles Técnicos usando IA**.
 
 ## Qué hace
 
